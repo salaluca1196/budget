@@ -45,7 +45,7 @@ nav button.on{color:var(--ink);font-weight:700}
 #banner.on{display:flex}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--acc);color:var(--acc-ink);padding:12px 16px;border-radius:12px;font-size:14px;display:none;gap:14px;align-items:center;z-index:9;max-width:92vw}
 #toast.on{display:flex}
-#toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline}
+#toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;white-space:nowrap;flex:none}
 </style>
 <div id="app">
 <div id="banner"><span id="bannerTxt" style="flex:1"></span><button class="chip" id="bannerGo">Backup ora</button></div>
@@ -75,7 +75,13 @@ nav button.on{color:var(--ink);font-weight:700}
     <div class="seg" role="group" aria-label="Tipo"><button id="tU" class="on">Uscita</button><button id="tE">Entrata</button></div>
   </div>
   <div id="amt" aria-live="polite">0,00 €</div>
-  <div class="row" style="justify-content:center"><div class="seg"><button id="mK" class="on">Tastiera</button><button id="mW">Rotella</button></div></div>
+  <div class="row" style="justify-content:center;flex-wrap:wrap"><div class="seg"><button id="mK" class="on">Tastiera</button><button id="mW">Rotella</button></div><div class="seg"><button id="spOff" class="on">Solo mia</button><button id="spOn">Divisa</button></div></div>
+  <div id="spBox" class="card" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px">
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap"><div class="seg" role="group" aria-label="Modo"><button data-sm="eq" class="on">= Metà</button><button data-sm="amt">1,23 Importo</button><button data-sm="pct">% Percentuale</button></div>
+    <label class="row mute" style="width:auto">con<input id="spWho" style="width:120px" autocomplete="off"></label></div>
+    <label class="mute" id="spValL" hidden><span id="spValT">La mia parte</span><input id="spVal" inputmode="decimal" autocomplete="off"></label>
+    <div id="spInfo" style="font-size:14px"></div>
+  </div>
   <div class="keys" id="keys"></div>
   <div class="wheels" id="wheels" hidden><div class="wheel" id="wE" aria-label="Euro"></div><span style="font-size:26px;font-weight:700">,</span><div class="wheel" id="wC" aria-label="Centesimi"></div><span style="font-size:22px">€</span></div>
   <div class="groups" id="groups"></div>
@@ -104,8 +110,11 @@ nav button.on{color:var(--ink);font-weight:700}
     <div class="row"><button class="chip" id="gPrev" aria-label="Mese precedente">‹</button><strong id="gMonth" style="font-size:15px;min-width:118px;text-align:center"></strong><button class="chip" id="gNext" aria-label="Mese successivo">›</button></div></div>
   <div class="row" style="justify-content:space-between"><div class="seg" role="group" aria-label="Periodo"><button id="gmM" class="on">Mese</button><button id="gmY">Anno</button></div><div class="row"><button class="chip" id="gYp" aria-label="Anno precedente">« Anno</button><button class="chip" id="gYn" aria-label="Anno successivo">Anno »</button></div></div>
   <div class="card" style="display:flex;flex-direction:column;gap:10px">
-    <div class="row mute" style="justify-content:space-between"><span id="gIn"></span><span id="gOut"></span></div>
+    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="mute">Entrate</div><div id="gIn" style="font-size:20px;font-weight:700;color:var(--N)"></div></div><div style="text-align:right"><div class="mute">Uscite</div><div id="gOut" style="font-size:20px;font-weight:700;color:var(--bad)"></div></div></div>
+    <div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px"><strong style="font-size:13px">ENTRATE vs USCITE</strong><strong id="gNet" style="font-size:18px"></strong></div>
+    <div class="row" style="justify-content:flex-end"><div class="seg" role="group" aria-label="Vista"><button id="gvB" class="on">Barre</button><button id="gvP">Torta</button></div></div>
     <div class="bar3" id="gBar"></div>
+    <div id="gPie" hidden style="display:flex;justify-content:center"></div>
     <div class="g3" id="g3"></div>
     <div class="mute" id="gSaldo"></div>
   </div>
@@ -130,7 +139,7 @@ nav button.on{color:var(--ink);font-weight:700}
   <input id="sQ" placeholder="Cerca nelle note o nelle voci" autocomplete="off" aria-label="Cerca">
   <div class="voci" id="sG"></div>
   <div class="row"><select id="sV" aria-label="Voce"></select><select id="sM" aria-label="Mese" style="max-width:42%"></select></div>
-  <div class="row mute" style="justify-content:space-between"><span id="sCount"></span><strong id="sSum" style="color:var(--ink)"></strong></div>
+  <div class="row mute" style="justify-content:space-between"><span id="sCount"></span><strong id="sSum" style="color:var(--ink);text-align:right"></strong></div>
   <div id="sList" style="display:flex;flex-direction:column;gap:8px"></div>
 </section>
 
@@ -166,6 +175,12 @@ nav button.on{color:var(--ink);font-weight:700}
     <span class="mute">Contati da soli: i mensili ogni mese, gli annuali nel mese di rinnovo. Non inserirli anche a mano.</span>
     <div id="aList" style="display:flex;flex-direction:column;gap:6px"></div>
     <button class="ghost" id="aAdd">Aggiungi abbonamento</button>
+    <h2 style="margin:8px 0 0">Archivio abbonamenti</h2>
+    <div id="aArch" style="display:flex;flex-direction:column;gap:6px"></div>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:8px">
+    <h2 style="margin:0">Lingua</h2>
+    <div class="seg" style="align-self:flex-start"><button id="lIt">Italiano</button><button id="lEn">English</button></div>
   </div>
   <p class="mute" id="stat"></p>
 </section>
@@ -201,7 +216,9 @@ dialog form{display:flex;flex-direction:column;gap:10px}
 </style>
 <dialog id="dEdit"><form id="fEdit">
   <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="eT">Modifica spesa</h2><button type="button" class="chip" id="eClose">Chiudi</button></div>
-  <label class="mute">Importo (€)<input id="eA" inputmode="decimal" autocomplete="off"></label>
+  <label class="mute">Importo totale (€)<input id="eA" inputmode="decimal" autocomplete="off"></label>
+  <div class="row"><label class="mute" style="flex:1">Divisione<select id="eSm"><option value="">Solo mia</option><option value="eq">Metà</option><option value="amt">Importo mio</option><option value="pct">Percentuale mia</option></select></label><label class="mute" style="flex:1" id="eSvL">Valore<input id="eSv" inputmode="decimal" autocomplete="off"></label></div>
+  <div class="mute" id="eSinfo"></div>
   <div class="mute">Categoria<div id="eCas" style="display:flex;flex-direction:column;gap:6px;margin-top:4px"></div></div>
   <label class="mute">Data<input type="date" id="eD"></label>
   <label class="mute">Nota<input id="eN" autocomplete="off"></label>
@@ -216,10 +233,12 @@ dialog form{display:flex;flex-direction:column;gap:10px}
   <label class="mute">Importo (€)<input id="abA" inputmode="decimal" autocomplete="off"></label>
   <div class="row"><label class="mute" style="flex:1">Frequenza<select id="abF"><option>Mensile</option><option>Annuale</option></select></label>
   <label class="mute" style="flex:1">Mese di rinnovo<select id="abM"></select></label></div>
-  <div class="row"><label class="mute" style="flex:1">Dal<input type="month" id="abDal"></label><label class="mute" style="flex:1">Fino a (vuoto = attivo)<input type="month" id="abAl"></label></div>
+  <label class="mute">Giorno di addebito (1-31)<input id="abG" inputmode="numeric" autocomplete="off"></label>
+  <div class="row"><label class="mute" style="flex:1">Dal<input type="date" id="abDal"></label><label class="mute" style="flex:1">Fino a (vuoto = attivo)<input type="date" id="abAl"></label></div>
   <div class="mute">Categoria<div id="abCas" style="display:flex;flex-direction:column;gap:6px;margin-top:4px"></div></div>
   <button class="big" type="submit">Salva</button>
-  <button class="ghost" type="button" id="abDel" style="color:var(--bad)">Elimina</button>
+  <button class="ghost" type="button" id="abStop">Interrompi (i pagamenti passati restano)</button>
+  <button class="ghost" type="button" id="abDel" style="color:var(--bad)">Elimina tutto (cancella anche i pagamenti passati)</button>
 </form></dialog>
 
 
@@ -266,7 +285,8 @@ function rebuild(){VOCI=[];INFO={};GC={};OUTG=[];ING=[];
 rebuild();
 const isIn=g=>ING.includes(g);
 const gIdeal=g=>(ST.groups.find(x=>x.n===g)?.ideal||0)/100;
-const MESI=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+const MESI_IT=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'],MESI_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let MESI=MESI_IT;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=n=>(Math.round(n*100)/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
@@ -280,15 +300,16 @@ const gOf=v=>INFO[v]?.g||'Senza categoria';
 const colOf=v=>GC[gOf(v)]||'#888';
 
 /* ---------- stato ---------- */
-const S={months:{},abb:[],cfg:{freq:'settimana',folderId:'',folderName:'',last:''}};
+const S={months:{},abb:[],cfg:{freq:'settimana',last:'',lang:'it',partner:'Valentina'}};
 const LS='budget-pwa-v1';
 try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c){S.months=c.months||{};S.abb=c.abb||[];Object.assign(S.cfg,c.cfg||{});if(c.st){ST=c.st;rebuild()}}}catch(e){}
 
 
 function allItems(){const out=[];for(const k in S.months)for(const it of S.months[k])out.push(it);return out}
-function abbFor(y,m){const first=y+'-'+pad(m)+'-01',key=y+'-'+pad(m),out=[];
-  for(const a of S.abb){if(!a.a)continue;if(a.dal&&a.dal>key)continue;if(a.al&&a.al<key)continue;
-    if(a.f==='Annuale'&&+a.m!==m)continue;out.push({id:'abb-'+a.id+'-'+key,d:first,v:a.v||'Abbonamenti › Abbonamenti digitali',a:+a.a,n:a.nome,auto:1})}
+function abbFor(y,m){const key=y+'-'+pad(m),out=[];
+  for(const a of S.abb){if(!a.a)continue;if(a.f==='Annuale'&&+a.m!==m)continue;
+    const d=key+'-'+pad(Math.min(+a.g||1,lastDay(y,m)));if(a.dal&&a.dal>d)continue;if(a.al&&a.al<d)continue;
+    out.push({id:'abb-'+a.id+'-'+key,d,v:a.v||'Abbonamenti › Abbonamenti digitali',a:+a.a,n:a.nome,auto:1})}
   return out}
 function monthItems(y,m){const k=y+'-'+pad(m);return (S.months[k]||[]).concat(abbFor(y,m))}
 function sums(items){const r={};for(const g of ST.groups)r[g.n]=0;for(const it of items){const g=gOf(it.v);r[g]=(r[g]||0)+it.a}return r}
@@ -301,6 +322,9 @@ function saveMonth(k){if(S.months[k]&&!S.months[k].length)delete S.months[k];per
 const saveCfg=persist,saveAbb=persist;
 const saveSt=()=>{rebuild();persist()};
 const cache=persist;
+const lastDay=(y,m)=>new Date(y,m,0).getDate();
+function migrateAbb(){for(const a of S.abb){if(a.dal&&a.dal.length===7)a.dal+='-01';if(a.al&&a.al.length===7)a.al+='-'+pad(lastDay(+a.al.slice(0,4),+a.al.slice(5,7)));if(!a.g)a.g=1}}
+migrateAbb();
 function addItem(it){const k=ym(it.d);(S.months[k]=S.months[k]||[]).push(it);saveMonth(k);renderAll()}
 function removeItem(id){for(const k in S.months){const i=S.months[k].findIndex(x=>x.id===id);if(i>=0){const [x]=S.months[k].splice(i,1);saveMonth(k);renderAll();return x}}}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -313,10 +337,19 @@ function show(v){document.querySelectorAll('.view').forEach(s=>s.classList.toggl
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 
 /* ---------- INSERISCI (a cascata) ---------- */
-const I={type:'U',group:'',cat:'',voce:'',raw:'',mode:'K'};
+const I={type:'U',group:'',cat:'',voce:'',raw:'',mode:'K',sp:false,sm:'eq'};
+function splitCalc(tot,m,v){if(m==='eq')return Math.round(tot*50)/100;if(m==='amt'){const x=num(v);return isFinite(x)?Math.min(x,tot):NaN}if(m==='pct'){const x=num(v);return isFinite(x)?Math.round(tot*x)/100:NaN}return tot}
+function drawSplit(){$('spOff').classList.toggle('on',!I.sp);$('spOn').classList.toggle('on',I.sp);$('spBox').hidden=!I.sp;
+  document.querySelectorAll('[data-sm]').forEach(b=>b.classList.toggle('on',b.dataset.sm===I.sm));
+  $('spValL').hidden=I.sm==='eq';$('spValT').textContent=I.sm==='pct'?'La mia percentuale (%)':'La mia parte (€)';
+  const tot=amtVal(),mine=splitCalc(tot,I.sm,$('spVal').value);
+  $('spInfo').innerHTML=tot>0&&isFinite(mine)?`La tua quota: <strong>${eur(mine)}</strong> · ${esc($('spWho').value||'altro')}: ${eur(tot-mine)}`:'Scrivi l\'importo totale pagato';}
+$('spOff').onclick=()=>{I.sp=false;drawSplit()};$('spOn').onclick=()=>{I.sp=true;$('spWho').value=S.cfg.partner||'';drawSplit()};
+document.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{I.sm=b.dataset.sm;drawSplit()});
+$('spVal').oninput=drawSplit;$('spWho').onchange=()=>{S.cfg.partner=$('spWho').value.trim();persist()};
 $('fDate').value=today();
 function amtVal(){return I.raw?num(I.raw):0}
-function drawAmt(){$('amt').textContent=(I.raw?I.raw:'0')+(I.raw.includes(',')?'':I.raw?'':',00')+' €';$('save').textContent=I.type==='E'?'Salva entrata':'Salva spesa'}
+function drawAmt(){$('amt').textContent=(I.raw?I.raw:'0')+(I.raw.includes(',')?'':I.raw?'':',00')+' €';$('save').textContent=I.type==='E'?'Salva entrata':'Salva spesa';if(I.sp)drawSplit()}
 const KEYS=['1','2','3','4','5','6','7','8','9',',','0','⌫'];
 $('keys').innerHTML=KEYS.map(k=>`<button type="button" data-k="${k}" ${k==='⌫'?'aria-label="Cancella"':''}>${k}</button>`).join('');
 $('keys').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;
@@ -353,12 +386,20 @@ $('save').onclick=()=>{const a=amtVal();
   if(!(a>0)){toast('Scrivi un importo');return}
   if(!I.voce||!INFO[I.voce]){toast('Scegli categoria e voce');return}
   const it={id:newId(),d:$('fDate').value||today(),v:I.voce,a,n:$('fNote').value.trim(),ts:Date.now()};
-  addItem(it);toast((I.type==='E'?'Entrata':'Spesa')+' salvata: '+eur(a)+' · '+INFO[it.v].v,()=>removeItem(it.id));
-  I.raw='';$('fNote').value='';$('fDate').value=today();drawAmt();if(I.mode==='W')setMode('W')};
+  if(I.sp&&I.type!=='E'){const mine=splitCalc(a,I.sm,$('spVal').value);if(!isFinite(mine)||mine<0){toast('Controlla la tua quota');return}it.a=mine;it.tot=a;it.sp={m:I.sm,v:I.sm==='eq'?50:num($('spVal').value),w:$('spWho').value.trim()}}
+  addItem(it);toast((I.type==='E'?'Entrata':'Spesa')+' salvata: '+eur(it.a)+(it.tot?' (tot. '+eur(it.tot)+')':'')+' · '+INFO[it.v].v,()=>removeItem(it.id));
+  I.raw='';$('fNote').value='';$('fDate').value=today();$('spVal').value='';I.sp=false;drawSplit();drawAmt();if(I.mode==='W')setMode('W')};
 function drawHead(){const d=new Date(),s=sums(monthItems(d.getFullYear(),d.getMonth()+1));$('monthLbl').textContent=MESI[d.getMonth()]+' '+d.getFullYear()+' · uscite finora';$('monthTot').textContent=eur(outTot(s))}
 
 /* ---------- GRAFICI ---------- */
-const G={y:new Date().getFullYear(),m:new Date().getMonth()+1,f:'Tutte',mode:'M'};
+const G={y:new Date().getFullYear(),m:new Date().getMonth()+1,f:'Tutte',mode:'M',view:'B'};
+$('gvB').onclick=()=>{G.view='B';renderG()};$('gvP').onclick=()=>{G.view='P';renderG()};
+function pie(parts,tot){if(!tot)return '<span class="mute">Nessuna uscita</span>';let a0=-Math.PI/2,h='';const R=70,r=42,cx=80,cy=80;
+  for(const [n,v,c] of parts){if(v<=0)continue;const a1=a0+v/tot*2*Math.PI,lg=a1-a0>Math.PI?1:0;
+    const p=(a,rr)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a)].map(x=>x.toFixed(2)).join(' ');
+    h+=v>=tot?`<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${c}" stroke-width="${R-r}"/>`:`<path d="M ${p(a0,R)} A ${R} ${R} 0 ${lg} 1 ${p(a1,R)} L ${p(a1,r)} A ${r} ${r} 0 ${lg} 0 ${p(a0,r)} Z" fill="${c}"/>`;a0=a1}
+  const leg=parts.filter(x=>x[1]>0).map(([n,v,c])=>`<div class="row" style="gap:6px;font-size:13px"><span style="width:10px;height:10px;border-radius:5px;background:${c};flex:none"></span>${esc(n)}: <strong>${Math.round(v/tot*100)}%</strong></div>`).join('');
+  return `<div class="row" style="gap:16px;align-items:center"><svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="Torta delle uscite">${h}</svg><div style="display:flex;flex-direction:column;gap:6px">${leg}</div></div>`}
 $('gPrev').onclick=()=>{if(G.mode==='Y')G.y--;else if(--G.m<1){G.m=12;G.y--}renderG()};
 $('gNext').onclick=()=>{if(G.mode==='Y')G.y++;else if(++G.m>12){G.m=1;G.y++}renderG()};
 $('gYp').onclick=()=>{G.y--;renderG()};$('gYn').onclick=()=>{G.y++;renderG()};
@@ -371,12 +412,15 @@ function renderG(){fillFilter();
   const items=periodItems(),s=sums(items),out=outTot(s),inc=inTot(s);
   $('gmM').classList.toggle('on',G.mode==='M');$('gmY').classList.toggle('on',G.mode==='Y');
   $('gMonth').textContent=G.mode==='Y'?'Anno '+G.y:MESI[G.m-1]+' '+G.y;
-  $('gIn').textContent='Entrate '+eur(inc);$('gOut').textContent='Uscite '+eur(out);
+  $('gIn').textContent=eur(inc);$('gOut').textContent=eur(out);
+  const net=inc-out;$('gNet').textContent=(net<0?'− ':'+ ')+eur(Math.abs(net));$('gNet').style.color=net<0?'var(--bad)':'var(--N)';
+  $('gvB').classList.toggle('on',G.view!=='P');$('gvP').classList.toggle('on',G.view==='P');$('gBar').hidden=G.view==='P';$('gPie').hidden=G.view!=='P';
+  $('gPie').innerHTML=G.view==='P'?pie(OUTG.map(g=>[g,s[g]||0,GC[g]]),out):'';
   $('gBar').innerHTML=out?OUTG.map(g=>`<div style="width:${(s[g]||0)/out*100}%;background:${GC[g]}"></div>`).join(''):'';
   $('g3').style.gridTemplateColumns=`repeat(${Math.min(OUTG.length,3)},minmax(0,1fr))`;
   $('g3').innerHTML=OUTG.map(g=>{const v=s[g]||0,p=out?v/out:0,id=gIdeal(g),d=inc?v-id*inc:0,saving=/rispar|fondo|invest/i.test(g);return `<div><div style="font-size:13px;font-weight:600;color:${GC[g]}">${esc(g)}</div><div style="font-weight:700">${eur0(v)}</div><div class="mute" style="font-size:12px">${Math.round(p*100)}% · ideale ${Math.round(id*100)}%</div>${inc&&id?`<div style="font-size:12px;color:${(saving?d<0:d>0)?'var(--bad)':'var(--mute)'}">${d>0?'+':''}${eur0(d)} vs ideale</div>`:''}</div>`}).join('');
-  const sal=inc-out;const sky=ST.cats.find(c=>c.n==='Skydive+BASE');const skyV=items.filter(x=>INFO[x.v]?.m==='Skydive+BASE').reduce((a,b)=>a+b.a,0);
-  $('gSaldo').innerHTML=inc?`Entrate meno uscite: <strong style="color:${sal<0?'var(--bad)':'var(--ink)'}">${eur(sal)}</strong>${sky&&s[sky.g]?' · Skydive+BASE '+Math.round(skyV/s[sky.g]*100)+'% di '+esc(sky.g):''}`:(G.mode==='Y'?'Nessuna entrata segnata in questo anno':'Nessuna entrata segnata questo mese');
+  const sky=ST.cats.find(c=>c.n==='Skydive+BASE');const skyV=items.filter(x=>INFO[x.v]?.m==='Skydive+BASE').reduce((a,b)=>a+b.a,0);
+  $('gSaldo').innerHTML=(inc?'':(G.mode==='Y'?'Nessuna entrata segnata in questo anno. ':'Nessuna entrata segnata questo mese. '))+(sky&&skyV&&s[sky.g]?`Di cui Skydive+BASE: <strong>${eur(skyV)}</strong> (${Math.round(skyV/s[sky.g]*100)}% degli ${esc(sky.g)})`:'');
   $('gYearT').textContent='Andamento '+G.y;
   const cols=[];let mx=0;
   for(let m=1;m<=12;m++){const its=monthItems(G.y,m).filter(x=>match(x,G.f));const parts={};for(const x of its){const g=gOf(x.v);parts[g]=(parts[g]||0)+x.a}const t=its.reduce((a,b)=>a+b.a,0);mx=Math.max(mx,t);cols.push({parts,t})}
@@ -397,7 +441,7 @@ const F={g:'Tutte',v:'',m:'',q:''};
 $('sG').onclick=e=>{const g=e.target.closest('button')?.dataset.g;if(!g)return;F.g=g;renderS()};
 $('sV').onchange=e=>{F.v=e.target.value;renderS()};$('sM').onchange=e=>{F.m=e.target.value;renderS()};
 let qt;$('sQ').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{F.q=e.target.value.trim().toLowerCase();renderS()},150)};
-function monthsList(){const ks=new Set(Object.keys(S.months));const d=new Date();ks.add(d.getFullYear()+'-'+pad(d.getMonth()+1));return [...ks].sort().reverse()}
+function monthsList(){const ks=new Set(Object.keys(S.months));const d=new Date(),cur=d.getFullYear()+'-'+pad(d.getMonth()+1);ks.add(cur);for(const a of S.abb){if(!a.dal)continue;let [y,m]=a.dal.split('-').map(Number);const end=(a.al||today()).slice(0,7);let k=y+'-'+pad(m),i=0;while(k<=end&&k<=cur&&i++<600){ks.add(k);if(++m>12){m=1;y++}k=y+'-'+pad(m)}}return [...ks].sort().reverse()}
 function renderS(){
   $('sG').innerHTML=['Tutte',...ST.groups.map(g=>g.n)].map(g=>`<button type="button" class="chip${g===F.g?' on':''}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
   $('sV').innerHTML='<option value="">Tutte le voci</option>'+VOCI.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');$('sV').value=F.v;
@@ -406,11 +450,11 @@ function renderS(){
   let its=F.m==='*'?ms.flatMap(k=>monthItems(+k.slice(0,4),+k.slice(5))):monthItems(+F.m.slice(0,4),+F.m.slice(5));
   its=its.filter(x=>(F.g==='Tutte'||gOf(x.v)===F.g)&&(!F.v||x.v===F.v)&&(!F.q||(x.n||'').toLowerCase().includes(F.q)||x.v.toLowerCase().includes(F.q)));
   its.sort((a,b)=>b.d.localeCompare(a.d)||(b.ts||0)-(a.ts||0));
-  const tot=its.reduce((a,b)=>a+(isIn(gOf(b.v))?0:b.a),0);
-  $('sCount').textContent=its.length+' movimenti';$('sSum').textContent='Uscite '+eur(tot);
+  const tot=its.reduce((a,b)=>a+(isIn(gOf(b.v))?0:b.a),0),paid=its.reduce((a,b)=>a+(isIn(gOf(b.v))?0:(b.tot??b.a)),0);
+  $('sCount').textContent=its.length+' movimenti';$('sSum').innerHTML='Tua quota '+eur(tot)+(Math.abs(paid-tot)>.005?'<br><span class="mute">Pagato in totale '+eur(paid)+'</span>':'');
   const shown=its.slice(0,300);let h='',day='';
   for(const x of shown){if(x.d!==day){day=x.d;const dt=its.filter(y=>y.d===day&&!isIn(gOf(y.v))).reduce((a,b)=>a+b.a,0);h+=`<div class="dayh"><span>${day===today()?'Oggi · ':''}${fmtD(day)}</span><span>${eur(dt)}</span></div>`}
-    const i=INFO[x.v]||{v:x.v,m:'Voce non più presente'};h+=`<button type="button" class="it" data-id="${esc(x.id)}"><span class="dot" style="background:${colOf(x.v)}"></span><span class="t"><span style="font-weight:600;font-size:15px">${esc(i.v)}</span><span class="mute">${esc([x.n,x.auto?'automatico':''].filter(Boolean).join(' · ')||i.m)}</span></span><strong style="${x.a<0||isIn(gOf(x.v))?'color:var(--N)':''}">${eur(x.a)}</strong></button>`}
+    const i=INFO[x.v]||{v:x.v,m:'Voce non più presente'};h+=`<button type="button" class="it" data-id="${esc(x.id)}"><span class="dot" style="background:${colOf(x.v)}"></span><span class="t"><span style="font-weight:600;font-size:15px">${esc(i.v)}</span><span class="mute">${esc([x.n,x.auto?'automatico':'',x.sp?'diviso con '+(x.sp.w||'altri'):''].filter(Boolean).join(' · ')||i.m)}</span></span><span style="text-align:right"><strong style="${x.a<0||isIn(gOf(x.v))?'color:var(--N)':''}">${eur(x.a)}</strong>${x.tot?`<br><span class="mute">tot. ${eur(x.tot)}</span>`:''}</span></button>`}
   if(its.length>300)h+=`<p class="mute">Mostrati i primi 300: restringi i filtri per vedere gli altri.</p>`;
   $('sList').innerHTML=h||'<p class="mute">Nessun movimento con questi filtri.</p>'}
 $('sList').onclick=e=>{const id=e.target.closest('.it')?.dataset.id;if(!id)return;if(id.startsWith('abb-')){show('bak');toast('Gli abbonamenti si modificano qui, in fondo');return}openEdit(id)};
@@ -431,25 +475,39 @@ const optsV=sel=>{$(sel).innerHTML=ST.groups.map(g=>ST.cats.filter(c=>c.g===g.n)
 let editId=null,delArm=false;
 function find(id){for(const k in S.months){const x=S.months[k].find(y=>y.id===id);if(x)return x}}
 function openEdit(id){const x=find(id);if(!x)return;eGet=cascade($('eCas'),x.v);editId=id;delArm=false;$('eDel').textContent='Elimina';
-  $('eA').value=String(x.a).replace('.',',');$('eD').value=x.d;$('eN').value=x.n||'';$('dEdit').showModal()}
+  $('eA').value=String(x.tot??x.a).replace('.',',');$('eSm').value=x.sp?.m||'';$('eSv').value=x.sp&&x.sp.m!=='eq'?String(x.sp.v).replace('.',','):'';eSplit();$('eD').value=x.d;$('eN').value=x.n||'';$('dEdit').showModal()}
 $('eClose').onclick=()=>$('dEdit').close();
+function eSplit(){const m=$('eSm').value,t=num($('eA').value);$('eSvL').hidden=!m||m==='eq';$('eSvL').firstChild.textContent=m==='pct'?'Mia %':'Mia parte €';
+  const mine=m?splitCalc(t,m,$('eSv').value):t;$('eSinfo').textContent=m&&isFinite(mine)&&isFinite(t)?'Tua quota '+eur(mine)+' · altri '+eur(t-mine):''}
+$('eSm').onchange=eSplit;$('eSv').oninput=eSplit;$('eA').addEventListener('input',eSplit);
 $('fEdit').onsubmit=e=>{e.preventDefault();const a=num($('eA').value);if(!isFinite(a)||a===0){toast('Importo non valido');return}
-  const old=removeItem(editId);if(!old)return;const nv=eGet();if(!INFO[nv]){toast('Scegli una voce');addItem(old);return}addItem({...old,a,v:nv,d:$('eD').value||old.d,n:$('eN').value.trim()});$('dEdit').close();toast('Modifica salvata')};
+  const old=removeItem(editId);if(!old)return;const nv=eGet();if(!INFO[nv]){toast('Scegli una voce');addItem(old);return}
+  const m=$('eSm').value;const rec={...old,a,v:nv,d:$('eD').value||old.d,n:$('eN').value.trim()};delete rec.tot;delete rec.sp;
+  if(m){const mine=splitCalc(a,m,$('eSv').value);if(!isFinite(mine)){toast('Controlla la tua quota');addItem(old);return}rec.a=mine;rec.tot=a;rec.sp={m,v:m==='eq'?50:num($('eSv').value),w:old.sp?.w||S.cfg.partner||''}}
+  addItem(rec);$('dEdit').close();toast('Modifica salvata')};
 $('eDup').onclick=()=>{const x=find(editId);if(!x)return;addItem({...x,id:newId(),d:today(),ts:Date.now(),src:undefined});$('dEdit').close();toast('Duplicata con data di oggi')};
 $('eDel').onclick=()=>{if(!delArm){delArm=true;$('eDel').textContent='Tocca di nuovo per eliminare';return}const x=removeItem(editId);$('dEdit').close();if(x)toast('Eliminata',()=>addItem(x))};
 
 /* ---------- abbonamenti ---------- */
 $('abM').innerHTML=MESI.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
 let abbId=null;
-function drawAbb(){const now=today().slice(0,7);$('aList').innerHTML=S.abb.length?S.abb.map(a=>{const on=!a.al||a.al>=now;return `<button type="button" class="it" data-a="${esc(a.id)}" style="background:var(--bg)"><span class="t"><span style="font-weight:600">${esc(a.nome)}</span><span class="mute">${a.f==='Annuale'?'Annuale · '+MESI[(+a.m||1)-1]:'Mensile'}${on?'':' · terminato'}</span></span><strong>${eur(+a.a||0)}</strong></button>`}).join(''):'<span class="mute">Nessun abbonamento</span>'}
-function openAbb(id){const a=S.abb.find(x=>x.id===id)||{nome:'',a:'',f:'Mensile',m:new Date().getMonth()+1,dal:today().slice(0,7),al:'',v:'Abbonamenti › Abbonamenti digitali'};abbId=id||null;
+function drawAbb(){const now=today();const isArc=a=>!!a.stop||(a.al&&a.al<now);const act=S.abb.filter(a=>!isArc(a)),arc=S.abb.filter(isArc);
+  const row=a=>`<button type="button" class="it" data-a="${esc(a.id)}" style="background:var(--bg)"><span class="t"><span style="font-weight:600">${esc(a.nome)}</span><span class="mute">${a.f==='Annuale'?'Annuale · '+(+a.g||1)+' '+MESI[(+a.m||1)-1]:'Mensile · giorno '+(+a.g||1)}${a.dal?' · dal '+fmtD(a.dal):''}${a.al?' · al '+fmtD(a.al):''}${a.stop?' · interrotto il '+fmtD(a.stop):''}</span></span><strong>${eur(+a.a||0)}</strong></button>`;
+  $('aList').innerHTML=act.length?act.map(row).join(''):'<span class="mute">Nessun abbonamento attivo</span>';
+  $('aArch').innerHTML=arc.length?arc.map(row).join(''):'<span class="mute">Nessun abbonamento interrotto</span>'}
+let abArm='';
+function openAbb(id){const a=S.abb.find(x=>x.id===id)||{nome:'',a:'',f:'Mensile',m:new Date().getMonth()+1,g:new Date().getDate(),dal:today(),al:'',v:'Abbonamenti › Abbonamenti digitali'};abbId=id||null;abArm='';
+  $('abG').value=a.g||1;$('abStop').hidden=!id||!!a.stop||!!(a.al&&a.al<today());$('abStop').textContent='Interrompi (i pagamenti passati restano)';$('abDel').textContent='Elimina tutto (cancella anche i pagamenti passati)';
   $('abN').value=a.nome;$('abA').value=a.a?String(a.a).replace('.',','):'';$('abF').value=a.f;$('abM').value=a.m||1;$('abDal').value=a.dal||'';$('abAl').value=a.al||'';abGet=cascade($('abCas'),a.v);$('abDel').hidden=!id;$('dAbb').showModal()}
-$('aList').onclick=e=>{const id=e.target.closest('[data-a]')?.dataset.a;if(id)openAbb(id)};
+$('abStop').onclick=()=>{const a=S.abb.find(x=>x.id===abbId);if(!a)return;if(abArm!=='s'){abArm='s';$('abStop').textContent='Tocca di nuovo: si ferma da oggi e va in archivio';return}
+  a.al=$('abAl').value&&$('abAl').value<today()?$('abAl').value:today();a.stop=today();saveAbb();$('dAbb').close();renderAll();toast('Abbonamento interrotto: i pagamenti passati restano')};
+$('aList').onclick=$('aArch').onclick=e=>{const id=e.target.closest('[data-a]')?.dataset.a;if(id)openAbb(id)};
 $('aAdd').onclick=()=>openAbb(null);$('abClose').onclick=()=>$('dAbb').close();
 $('fAbb').onsubmit=e=>{e.preventDefault();const a=num($('abA').value);if(!$('abN').value.trim()||!(a>0)){toast('Serve nome e importo');return}
-  const rec={id:abbId||newId(),nome:$('abN').value.trim(),a,f:$('abF').value,m:+$('abM').value,dal:$('abDal').value,al:$('abAl').value,v:INFO[abGet()]?abGet():'Abbonamenti › Abbonamenti digitali'};
+  const g=Math.min(31,Math.max(1,parseInt($('abG').value)||1)),old=S.abb.find(x=>x.id===abbId)||{};
+  const rec={...old,id:abbId||newId(),nome:$('abN').value.trim(),a,f:$('abF').value,m:+$('abM').value,g,dal:$('abDal').value,al:$('abAl').value,v:INFO[abGet()]?abGet():'Abbonamenti › Abbonamenti digitali'};if(!rec.al)delete rec.stop;
   const i=S.abb.findIndex(x=>x.id===rec.id);if(i>=0)S.abb[i]=rec;else S.abb.push(rec);saveAbb();$('dAbb').close();renderAll()};
-$('abDel').onclick=()=>{S.abb=S.abb.filter(x=>x.id!==abbId);saveAbb();$('dAbb').close();renderAll();toast('Abbonamento eliminato')};
+$('abDel').onclick=()=>{if(abArm!=='d'){abArm='d';$('abDel').textContent='Tocca di nuovo: spariscono anche tutti i pagamenti passati';return}S.abb=S.abb.filter(x=>x.id!==abbId);saveAbb();$('dAbb').close();renderAll();toast('Abbonamento e pagamenti eliminati')};
 
 /* ---------- CATEGORIE ---------- */
 function countUse(pred){let n=0;for(const x of allItems())if(pred(x.v))n++;for(const a of S.abb)if(pred(a.v))n++;return n}
@@ -515,10 +573,10 @@ function lib(url,glob){return libs[url]||(libs[url]=new Promise((ok,ko)=>{if(win
 const XLSXu='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 const PDFu='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
 async function buildXlsx(){const X=await lib(XLSXu,'XLSX');const wb=X.utils.book_new();
-  const mov=[['Data','Voce','Importo','Nota','Gruppo','Categoria']];
-  for(const x of allItems().sort((a,b)=>a.d.localeCompare(b.d)))mov.push([x.d,x.v,x.a,x.n||'',gOf(x.v),INFO[x.v]?.m||x.v.split(' › ')[0]]);
+  const mov=[['Data','Voce','Importo','Nota','Gruppo','Categoria','Totale pagato','Diviso con','Divisione','ID']];
+  for(const x of allItems().sort((a,b)=>a.d.localeCompare(b.d)))mov.push([x.d,x.v,x.a,x.n||'',gOf(x.v),INFO[x.v]?.m||x.v.split(' › ')[0],x.tot??'',x.sp?.w||'',x.sp?x.sp.m+':'+x.sp.v:'',x.id]);
   X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(mov),'Movimenti');
-  const ab=[['Nome','Importo','Frequenza','Mese di rinnovo','Dal','Fino a','Voce']];for(const a of S.abb)ab.push([a.nome,+a.a,a.f,a.f==='Annuale'?MESI[(+a.m||1)-1]:'',a.dal||'',a.al||'',a.v]);
+  const ab=[['Nome','Importo','Frequenza','Mese di rinnovo','Dal','Fino a','Voce','Giorno','Interrotto il']];for(const a of S.abb)ab.push([a.nome,+a.a,a.f,a.f==='Annuale'?MESI_IT[(+a.m||1)-1]:'',a.dal||'',a.al||'',a.v,+a.g||1,a.stop||'']);
   X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(ab),'Abbonamenti');
   const cr=[['Gruppo','Ideale %','Entrate?','Categoria','Voce']];for(const c of ST.cats){const g=ST.groups.find(x=>x.n===c.g)||{};for(const v of c.v)cr.push([c.g,g.ideal??'',g.inc?'sì':'',c.n,v])}
   X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(cr),'Categorie');
@@ -577,27 +635,49 @@ function ensureVoce(v,g,m){if(INFO[v])return true;const parts=String(v).split(' 
 async function importWb(bytes){const X=await lib(XLSXu,'XLSX');const wb=X.read(bytes,{type:'array',cellDates:true});
   const ws=wb.Sheets['Movimenti'];if(!ws)throw new Error('manca la scheda Movimenti');
   const rows=X.utils.sheet_to_json(ws,{header:1,raw:true});const add={};let n=0,skip=0,newV=0;const before=VOCI.length;
-  for(const r of rows.slice(1)){let [d,v,a,note,g,m]=r;if(!v||a===undefined||a==='')continue;
+  const byId=new Map();for(const k in S.months)for(const x of S.months[k])byId.set(x.id,k);let repl=0;
+  for(const r of rows.slice(1)){let [d,v,a,note,g,m,tot,who,mode,rid]=r;if(!v||a===undefined||a==='')continue;
     if(d instanceof Date)d=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
     else if(typeof d==='number'){const t=new Date(Math.round((d-25569)*864e5));d=t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate())}
     else if(typeof d==='string'&&/^\d{2}\/\d{2}\/\d{4}/.test(d)){const [gg,mm,yy]=d.split('/');d=yy.slice(0,4)+'-'+mm+'-'+gg}
     const amount=typeof a==='number'?a:num(a);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(String(d))||!isFinite(amount)||!ensureVoce(String(v),g,m)){skip++;continue}
-    const k=ym(d);(add[k]=add[k]||[]).push({id:'i'+newId()+n,d,v:String(v),a:Math.round(amount*100)/100,n:String(note||''),src:'imp'});n++}
+    const it={id:'i'+newId()+n,d,v:String(v),a:Math.round(amount*100)/100,n:String(note||''),src:'imp'};
+    if(tot!==undefined&&tot!==''&&isFinite(+tot)){it.tot=+tot;const [sm,sv]=String(mode||'eq:50').split(':');it.sp={m:sm||'eq',v:+sv||50,w:String(who||'')}}
+    if(rid&&byId.has(String(rid))){const k0=byId.get(String(rid));S.months[k0]=S.months[k0].filter(x=>x.id!==String(rid));if(!S.months[k0].length)delete S.months[k0];const x0={...it,id:String(rid)};if(!String(rid).startsWith('i'))delete x0.src;const k=ym(d);(S.months[k]=S.months[k]||[]).push(x0);repl++;n++;continue}
+    if(rid){it.id=String(rid);if(!it.id.startsWith('i'))delete it.src;const k=ym(d);(S.months[k]=S.months[k]||[]).push(it);n++;continue}
+    const k=ym(d);(add[k]=add[k]||[]).push(it);n++}
   newV=VOCI.length-before;if(newV)saveSt();
   const touched=new Set(Object.keys(add));
   for(const k of touched){S.months[k]=(S.months[k]||[]).filter(x=>x.src!=='imp').concat(add[k])}
   const wa=wb.Sheets['Abbonamenti'];let na=0;
   if(wa&&!S.abb.length){const ar=X.utils.sheet_to_json(wa,{header:1,raw:true});for(const r of ar.slice(1)){const [nome,a,f,m,dal,al,v]=r;if(!nome||!a)continue;
-    const mi=MESI.indexOf(String(m||''))+1;const toYm=x=>x instanceof Date?x.getFullYear()+'-'+pad(x.getMonth()+1):typeof x==='number'?(t=>t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1))(new Date(Math.round((x-25569)*864e5))):(typeof x==='string'&&/^\d{4}-\d{2}/.test(x)?x.slice(0,7):'');
-    S.abb.push({id:newId()+na,nome:String(nome),a:+a,f:f==='Annuale'?'Annuale':'Mensile',m:mi||1,dal:toYm(dal),al:toYm(al),v:INFO[v]?v:'Abbonamenti › Abbonamenti digitali'});na++}saveAbb()}
+    const mi=MESI_IT.indexOf(String(m||''))+1;const gg=r[7],stop=r[8];const toYm=x=>x instanceof Date?x.getFullYear()+'-'+pad(x.getMonth()+1):typeof x==='number'?(t=>t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1))(new Date(Math.round((x-25569)*864e5))):(typeof x==='string'&&/^\d{4}-\d{2}/.test(x)?x.slice(0,7):'');
+    const toD=x=>x instanceof Date?x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate()):typeof x==='number'?(t=>t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate()))(new Date(Math.round((x-25569)*864e5))):(typeof x==='string'&&/^\d{4}-\d{2}(-\d{2})?$/.test(x)?x:'');
+    S.abb.push({id:newId()+na,nome:String(nome),a:+a,f:f==='Annuale'?'Annuale':'Mensile',m:mi||1,g:+gg||1,dal:toD(dal),al:toD(al),stop:toD(stop)||undefined,v:INFO[v]?v:'Abbonamenti › Abbonamenti digitali'});na++}migrateAbb();saveAbb()}
   persist();
   renderAll();const yrs=[...new Set(Object.values(add).flat().map(x=>x.d.slice(0,4)))].sort();
   return `Importati ${n} movimenti${yrs.length?' ('+yrs[0]+(yrs.length>1?'–'+yrs[yrs.length-1]:'')+')':''}${na?' e '+na+' abbonamenti':''}${newV?', '+newV+' voci nuove aggiunte':''}${skip?' · '+skip+' righe saltate':''}.`}
 $('iF').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('iMsg').textContent='Leggo il file…';try{$('iMsg').textContent=await importWb(new Uint8Array(await f.arrayBuffer()))}catch(er){$('iMsg').textContent='Importazione non riuscita: '+er.message}e.target.value=''};
+/* ---------- lingua ---------- */
+const EN={'Inserisci':'Add','Grafici':'Charts','Storico':'History','Categorie':'Categories','Backup':'Backup','Uscita':'Expense','Entrata':'Income','Tastiera':'Keypad','Rotella':'Wheel','Solo mia':'Only mine','Divisa':'Shared','= Metà':'= Half','1,23 Importo':'1.23 Amount','% Percentuale':'% Percent','con':'with','La mia parte (€)':'My share (€)','La mia percentuale (%)':'My percentage (%)','La tua quota:':'Your share:',"Scrivi l'importo totale pagato":'Enter the total amount paid','Data':'Date','Nota (facoltativa)':'Note (optional)','Salva spesa':'Save expense','Salva entrata':'Save income','Recenti':'Recent','Categoria':'Category','Mese':'Month','Anno':'Year','« Anno':'« Year','Anno »':'Year »','Entrate':'Income','Uscite':'Expenses','ENTRATE vs USCITE':'INCOME vs EXPENSES','Barre':'Bars','Torta':'Pie','Tutte le uscite':'All expenses','Gruppi':'Groups','Voci':'Items','Di cui Skydive+BASE:':'Of which Skydive+BASE:','Nessuna spesa in questo periodo':'No expenses in this period','Nessun dato per questo filtro':'No data for this filter','Nessuna uscita':'No expenses','Cerca nelle note o nelle voci':'Search notes or items','Tutte':'All','Tutte le voci':'All items','Tutti i mesi':'All months','Tua quota':'Your share','Nessun movimento con questi filtri.':'No entries with these filters.','Tocca una spesa per modificarla o eliminarla':'Tap an expense to edit or delete it','Backup ed esporta':'Backup and export','Nessun backup ancora':'No backup yet','Fai un backup ora':'Back up now','Promemoria backup':'Backup reminder','Mai':'Never','Ogni settimana':'Every week','Ogni 1° del mese':'Every 1st of the month',"Ogni 1° dell'anno":'Every 1st of the year','Esporta un file':'Export a file','Excel (.xlsx) – tutti i dati':'Excel (.xlsx) – all data','PDF – riepilogo del periodo in Grafici':'PDF – summary of the period in Charts',"PDF – riepilogo dell'anno":'PDF – yearly summary','Importa dati':'Import data','Importa da file Excel':'Import from Excel file','Abbonamenti ricorrenti':'Recurring subscriptions','Aggiungi abbonamento':'Add subscription','Archivio abbonamenti':'Subscription archive','Nessun abbonamento attivo':'No active subscriptions','Nessun abbonamento interrotto':'No stopped subscriptions','Lingua':'Language','Modifica spesa':'Edit expense','Chiudi':'Close','Cambia':'Change','Importo totale (€)':'Total amount (€)','Divisione':'Split','Metà':'Half','Importo mio':'My amount','Percentuale mia':'My percentage','Valore':'Value','Mia %':'My %','Mia parte €':'My share €','Nota':'Note','Salva modifiche':'Save changes','Duplica con la data di oggi':"Duplicate with today's date",'Elimina':'Delete','Tocca di nuovo per eliminare':'Tap again to delete','Abbonamento':'Subscription','Nome':'Name','Importo (€)':'Amount (€)','Frequenza':'Frequency','Mensile':'Monthly','Annuale':'Yearly','Mese di rinnovo':'Renewal month','Giorno di addebito (1-31)':'Charge day (1-31)','Dal':'From','Fino a (vuoto = attivo)':'Until (empty = active)','Salva':'Save','Interrompi (i pagamenti passati restano)':'Stop (past payments are kept)','Elimina tutto (cancella anche i pagamenti passati)':'Delete all (also removes past payments)','Tocca di nuovo: si ferma da oggi e va in archivio':'Tap again: stops today and moves to the archive','Tocca di nuovo: spariscono anche tutti i pagamenti passati':'Tap again: all past payments disappear too','Categorie e percentuali':'Categories and percentages','Percentuali ideali sulle entrate':'Ideal percentages of income','Aggiungi gruppo (es. Fondo emergenza)':'Add group (e.g. Emergency fund)','Ripristina le categorie iniziali':'Restore default categories','+ Categoria':'+ Category','+ Voce':'+ Item','Modifica':'Edit','Dentro a':'Inside','Percentuale ideale sulle entrate (%)':'Ideal percentage of income (%)','È un gruppo di entrate':'It is an income group','Sposta i movimenti in':'Move entries to','Backup ora':'Back up now','Non hai ancora fatto un backup':"You haven't made a backup yet",'Annulla':'Undo','Scegli categoria e voce':'Choose category and item','Scrivi un importo':'Enter an amount','Modifica salvata':'Change saved','Eliminata':'Deleted','Salvato':'Saved','Eliminato':'Deleted','Nessuna voce scelta':'No item chosen','Voce di':'Items of','automatico':'automatic','Annullato.':'Cancelled.','Nuovo gruppo':'New group','Nuova categoria':'New category','Nuova voce':'New item','Gruppo':'Group','Voce':'Item','Nessuna entrata segnata questo mese.':'No income recorded this month.','Nessuna entrata segnata in questo anno.':'No income recorded this year.','Abbonamento interrotto: i pagamenti passati restano':'Subscription stopped: past payments are kept','Abbonamento e pagamenti eliminati':'Subscription and payments deleted','Duplicata con data di oggi':'Duplicated with today\'s date','Controlla la tua quota':'Check your share','Percentuale salvata':'Percentage saved','Preparo il file…':'Preparing the file…','Preparo…':'Preparing…','Leggo il file…':'Reading the file…','Fatto: scegli "Salva su File" o Google Drive nel menu Condividi.':'Done: choose "Save to Files" or Google Drive in the Share menu.'};
+const RX=[[/^(.+) · uscite finora$/,'$1 · spent so far'],[/^(\d+) movimenti$/,'$1 entries'],[/^Pagato in totale (.+)$/,'Paid in total $1'],[/^Voci più alte di (.+)$/,'Top items of $1'],[/^Voci più alte del (\d+)$/,'Top items of $1'],[/^Andamento (\d+)$/,'Trend $1'],[/^Anno (\d+)$/,'Year $1'],[/^Ultimo backup: (.+)$/,'Last backup: $1'],[/^Backup scaduto \(ultimo (.+)\)$/,'Backup overdue (last $1)'],[/^(\d+)% · ideale (\d+)%$/,'$1% · ideal $2%'],[/^(.+) vs ideale$/,'$1 vs ideal'],[/^tot\. (.+)$/,'total $1'],[/^Totale anno: (.+?) · media (.+?) · mese più alto (.+)$/,'Year total: $1 · average $2 · highest month $3'],[/^(.+?): (.+?) · media (.+?) · mese più alto (.+)$/,'$1: $2 · average $3 · highest month $4'],[/^(\d+) movimenti salvati su questo telefono(.*)$/,'$1 entries saved on this phone$2'],[/^diviso con (.+)$/,'shared with $1'],[/^Mensile · giorno (\d+)(.*)$/,'Monthly · day $1$2'],[/^Annuale · (.+)$/,'Yearly · $1'],[/^Spesa salvata: (.+)$/,'Expense saved: $1'],[/^Entrata salvata: (.+)$/,'Income saved: $1'],[/^Importati (\d+) movimenti(.*)$/,'Imported $1 entries$2'],[/^Totale: $/,'Total: ']];
+const MON_RX=MESI_IT.map((m,i)=>[new RegExp('\\b'+m+'\\b','g'),MESI_EN[i]]);
+function trText(t){const k=t.trim();if(!k)return t;if(EN[k])return t.replace(k,EN[k]);for(const [r,x] of RX)if(r.test(k))return t.replace(k,k.replace(r,x)).replace(/ · dal /g,' · from ').replace(/ · al /g,' · to ').replace(/ · interrotto il /g,' · stopped on ').replace(/ abbonamenti$/,' subscriptions');
+  let o=k;for(const [r,x] of MON_RX)o=o.replace(r,x);return o!==k?t.replace(k,o):t}
+function trNode(n){if(n.nodeType===3){if(n.parentNode&&/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))return;const v=trText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
+  if(n.nodeType!==1)return;for(const a of ['placeholder','aria-label'])if(n.hasAttribute&&n.hasAttribute(a)){const v=trText(n.getAttribute(a));if(v!==n.getAttribute(a))n.setAttribute(a,v)}
+  if(n.nodeName==='OPTION'||n.nodeName==='OPTGROUP'){const l=n.nodeName==='OPTGROUP'?n.label:null;if(l){const v=trText(l);if(v!==l)n.label=v}}
+  for(const c of n.childNodes)trNode(c)}
+function applyLang(){const en=S.cfg.lang==='en';document.documentElement.lang=en?'en':'it';MESI=en?MESI_EN:MESI_IT;
+  $('lIt').classList.toggle('on',!en);$('lEn').classList.toggle('on',en);
+  if(en){trNode(document.body);if(!window._mo){window._mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trNode)}});window._mo.observe(document.body,{childList:true,subtree:true,characterData:true})}}}
+$('lIt').onclick=()=>{if(S.cfg.lang==='it')return;S.cfg.lang='it';localStorage.setItem(LS,JSON.stringify({months:S.months,abb:S.abb,cfg:S.cfg,st:ST}));location.reload()};
+$('lEn').onclick=()=>{if(S.cfg.lang==='en')return;S.cfg.lang='en';persist();applyLang();renderAll()};
+
 /* ---------- render ---------- */
 function renderAll(){drawHead();drawIns();if($('v-gra').classList.contains('on'))renderG();if($('v-sto').classList.contains('on'))renderS();if($('v-bak').classList.contains('on'))renderB();if($('v-cat').classList.contains('on'))renderC();drawBanner()}
-I.group=OUTG.includes('Extra')?'Extra':OUTG[0];drawAmt();renderAll();
+I.group=OUTG.includes('Extra')?'Extra':OUTG[0];applyLang();drawAmt();renderAll();
 
 /* ---------- avvio ---------- */
 try{navigator.storage?.persist?.()}catch(e){}
