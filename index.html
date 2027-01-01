@@ -697,7 +697,7 @@ async function importWb(bytes){const X=await lib(XLSXu,'XLSX');const wb=X.read(b
     const k=ym(d);(add[k]=add[k]||[]).push(it);n++}
   newV=VOCI.length-before;if(newV)saveSt();
   const touched=new Set(Object.keys(add));
-  for(const k of touched){S.months[k]=(S.months[k]||[]).filter(x=>x.src!=='imp').concat(add[k])}
+  for(const k of touched){fixItems(add[k]);S.months[k]=(S.months[k]||[]).filter(x=>x.src!=='imp').concat(add[k])}
   const wa=wb.Sheets['Abbonamenti'];let na=0;
   if(wa&&!S.abb.length){const ar=X.utils.sheet_to_json(wa,{header:1,raw:true});for(const r of ar.slice(1)){const [nome,a,f,m,dal,al,v]=r;if(!nome||!a)continue;
     const mi=MESI_IT.indexOf(String(m||''))+1;const gg=r[7],stop=r[8];const toYm=x=>x instanceof Date?x.getFullYear()+'-'+pad(x.getMonth()+1):typeof x==='number'?(t=>t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1))(new Date(Math.round((x-25569)*864e5))):(typeof x==='string'&&/^\d{4}-\d{2}/.test(x)?x.slice(0,7):'');
@@ -723,9 +723,20 @@ function applyLang(){const en=S.cfg.lang==='en';document.documentElement.lang=en
 $('lIt').onclick=()=>{if(S.cfg.lang==='it')return;S.cfg.lang='it';localStorage.setItem(LS,JSON.stringify({months:S.months,abb:S.abb,cfg:S.cfg,st:ST}));location.reload()};
 $('lEn').onclick=()=>{if(S.cfg.lang==='en')return;S.cfg.lang='en';persist();applyLang();renderAll()};
 
+/* ---------- correzioni concordate (auto, matrimonio, imprevisti) ---------- */
+const findG=n=>ST.groups.find(g=>g.n.toLocaleUpperCase('it')===n.toLocaleUpperCase('it'));
+function needVoce(cat,voce,grp){let c=ST.cats.find(x=>x.n===cat);if(!c){const g=findG(grp)||ST.groups.find(x=>!x.inc);c={n:cat,g:g.n,v:[]};ST.cats.push(c)}if(!c.v.includes(voce))c.v.push(voce);rebuild()}
+function fixItems(list){let n=0;for(const x of list){const st=x.v==='Straordinarie › Spese straordinarie';
+  if(st&&Math.abs(x.a-12000)<.01&&x.d.startsWith('2026-02')){needVoce('Auto','Acquisto auto','Necessità');x.v='Auto › Acquisto auto';x.imp=true;n++}
+  else if(st&&/matrimonio/i.test(x.n||'')){needVoce('Matrimonio','Matrimonio','Extra');x.v='Matrimonio › Matrimonio';n++}
+  else if(x.v==='Imprevisti › Imprevisti/Sostituzioni'&&!x.imp){x.imp=true;n++}}return n}
+function migrate1(){if(S.cfg.mig1)return;let n=0;for(const k in S.months)n+=fixItems(S.months[k]);
+  const gi=ST.groups.findIndex(g=>!g.inc&&g.n.toLocaleUpperCase('it')==='IMPREVISTI'&&!ST.cats.some(c=>c.g===g.n));if(gi>=0){ST.groups.splice(gi,1);n++}
+  rebuild();S.cfg.mig1=1;persist();if(n)setTimeout(()=>toast('Aggiornamento dati: '+n+' correzioni applicate (auto, matrimonio, imprevisti)'),800)}
+
 /* ---------- render ---------- */
 function renderAll(){drawHead();drawIns();if($('v-gra').classList.contains('on'))renderG();if($('v-sto').classList.contains('on'))renderS();if($('v-bak').classList.contains('on'))renderB();if($('v-cat').classList.contains('on'))renderC();drawBanner()}
-I.group=OUTG.includes('Extra')?'Extra':OUTG[0];applyOrder();applyLang();drawAmt();renderAll();
+migrate1();I.group=OUTG.includes('Extra')?'Extra':OUTG[0];applyOrder();applyLang();drawAmt();renderAll();
 
 /* ---------- avvio ---------- */
 try{navigator.storage?.persist?.()}catch(e){}
