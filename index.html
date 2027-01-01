@@ -90,6 +90,7 @@ nav button.on{color:var(--ink);font-weight:700}
     <label style="flex:1" class="mute">Data<input type="date" id="fDate"></label>
     <label style="flex:2" class="mute">Nota (facoltativa)<input id="fNote" placeholder="es. cena con colleghi" autocomplete="off"></label>
   </div>
+  <button type="button" class="chip" id="fImp" aria-pressed="false" style="align-self:flex-start">IMPREVISTO</button>
   <button class="big" id="save">Salva spesa</button>
 </section>
 
@@ -104,12 +105,18 @@ nav button.on{color:var(--ink);font-weight:700}
 .lab span{flex:1}
 .hb{height:7px;background:var(--soft);border-radius:4px}
 .hb i{display:block;height:7px;border-radius:4px}
+.sec{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.sech{display:none;position:absolute;top:8px;right:8px;gap:6px;align-items:center;z-index:2}
+#gSecs.reo .sech{display:flex}#gSecs.reo .sec{outline:2px dashed var(--line);outline-offset:2px;padding-top:58px}
+.mv{min-height:36px;padding:4px 10px}.grip{display:flex;align-items:center;justify-content:center;width:44px;height:40px;border-radius:10px;background:var(--soft);touch-action:none;cursor:grab}
+.sec.drag{opacity:.85;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:5}
 </style>
 <section class="view" id="v-gra" aria-label="Grafici">
   <div class="row" style="justify-content:space-between"><h1>Grafici</h1>
     <div class="row"><button class="chip" id="gPrev" aria-label="Mese precedente">‹</button><strong id="gMonth" style="font-size:15px;min-width:118px;text-align:center"></strong><button class="chip" id="gNext" aria-label="Mese successivo">›</button></div></div>
   <div class="row" style="justify-content:space-between"><div class="seg" role="group" aria-label="Periodo"><button id="gmM" class="on">Mese</button><button id="gmY">Anno</button></div><div class="row"><button class="chip" id="gYp" aria-label="Anno precedente">« Anno</button><button class="chip" id="gYn" aria-label="Anno successivo">Anno »</button></div></div>
-  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+  <div id="gReo" class="row" hidden style="justify-content:space-between;background:light-dark(#E6EEF8,#1E2A3A);border-radius:12px;padding:8px 12px"><span style="font-size:14px">Trascina le sezioni o usa le frecce</span><button type="button" class="chip on" id="gReoDone">Fine</button></div>
+  <div id="gSecs" style="display:flex;flex-direction:column;gap:12px">
+  <div class="card sec" data-sec="sum" style="display:flex;flex-direction:column;gap:10px"><div class="sech"><button type="button" class="chip mv" data-mv="-1" aria-label="Sposta su">▲</button><button type="button" class="chip mv" data-mv="1" aria-label="Sposta giù">▼</button><span class="grip" aria-label="Trascina per spostare" role="img"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span></div>
     <div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="mute">Entrate</div><div id="gIn" style="font-size:20px;font-weight:700;color:var(--N)"></div></div><div style="text-align:right"><div class="mute">Uscite</div><div id="gOut" style="font-size:20px;font-weight:700;color:var(--bad)"></div></div></div>
     <div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px"><strong style="font-size:13px">ENTRATE vs USCITE</strong><strong id="gNet" style="font-size:18px"></strong></div>
     <div class="row" style="justify-content:flex-end"><div class="seg" role="group" aria-label="Vista"><button id="gvB" class="on">Barre</button><button id="gvP">Torta</button></div></div>
@@ -119,13 +126,15 @@ nav button.on{color:var(--ink);font-weight:700}
     <div class="row" style="border-top:1px solid var(--line);padding-top:8px"><label class="mute" style="flex:1">Segui una voce<select id="gTrack"></select></label></div>
     <div id="gSaldo" style="font-size:14px"></div>
   </div>
-  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+  <div class="card sec" data-sec="trend" style="display:flex;flex-direction:column;gap:10px"><div class="sech"><button type="button" class="chip mv" data-mv="-1" aria-label="Sposta su">▲</button><button type="button" class="chip mv" data-mv="1" aria-label="Sposta giù">▼</button><span class="grip" aria-label="Trascina per spostare" role="img"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span></div>
     <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="gYearT"></h2><select id="gFilter" style="width:auto;max-width:60%"></select></div>
     <div class="cols" id="gCols"></div>
     <div class="lab" id="gLab"></div>
     <div class="mute" id="gColInfo"></div>
   </div>
-  <div class="card" style="display:flex;flex-direction:column;gap:9px"><h2 id="gTopT">Voci più alte</h2><div id="gTop" style="display:flex;flex-direction:column;gap:9px"></div></div>
+  <div class="card sec" data-sec="top" style="display:flex;flex-direction:column;gap:9px"><div class="sech"><button type="button" class="chip mv" data-mv="-1" aria-label="Sposta su">▲</button><button type="button" class="chip mv" data-mv="1" aria-label="Sposta giù">▼</button><span class="grip" aria-label="Trascina per spostare" role="img"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span></div><h2 id="gTopT">Voci più alte</h2><div id="gTop" style="display:flex;flex-direction:column;gap:9px"></div></div>
+  </div>
+  <p class="mute" style="font-size:12px;margin:0">Tieni premuta una sezione per riordinarle. Le barre a righe diagonali sono le spese segnate come imprevisto.</p>
 </section>
 
 <!-- STORICO -->
@@ -133,56 +142,53 @@ nav button.on{color:var(--ink);font-weight:700}
 .it{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:12px;border:0;width:100%;text-align:left;min-height:56px}
 .it .dot{width:8px;height:36px;border-radius:4px;flex:none}
 .it .t{flex:1;display:flex;flex-direction:column;gap:1px}
+.impb{font-size:10px;font-weight:700;letter-spacing:.3px;padding:2px 6px;border-radius:6px;background:repeating-linear-gradient(45deg,var(--E) 0 4px,#fff 4px 6px);color:#1B2A41;margin-left:6px;vertical-align:middle}
+.chip[aria-pressed=true]{background:repeating-linear-gradient(45deg,var(--E) 0 6px,light-dark(#fff,#18222F) 6px 9px);font-weight:700;border-color:var(--E)}
 .dayh{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--mute);padding-top:6px}
 </style>
 <section class="view" id="v-sto" aria-label="Storico">
   <h1>Storico</h1>
   <input id="sQ" placeholder="Cerca nelle note o nelle voci" autocomplete="off" aria-label="Cerca">
   <div class="voci" id="sG"></div>
+  <button type="button" class="chip" id="sImp" aria-pressed="false" style="align-self:flex-start">Solo imprevisti</button>
   <div class="row"><select id="sV" aria-label="Voce"></select><select id="sM" aria-label="Mese" style="max-width:42%"></select></div>
   <div class="row mute" style="justify-content:space-between"><span id="sCount"></span><strong id="sSum" style="color:var(--ink);text-align:right"></strong></div>
   <div id="sList" style="display:flex;flex-direction:column;gap:8px"></div>
 </section>
 
-<!-- BACKUP -->
-<section class="view" id="v-bak" aria-label="Backup">
-  <h1>Backup ed esporta</h1>
-  <div class="card" style="display:flex;flex-direction:column;gap:8px">
-    <strong id="bLast">Nessun backup ancora</strong>
+<!-- SETTINGS -->
+<style>
+details.card{padding:0}details.card>summary{list-style:none;padding:14px 16px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;min-height:48px}
+details.card>summary::-webkit-details-marker{display:none}details.card>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .15s;margin-right:4px}
+details.card[open]>summary::after{transform:rotate(-135deg)}.dbody{display:flex;flex-direction:column;gap:8px;padding:0 16px 14px}
+</style>
+<section class="view" id="v-bak" aria-label="Settings">
+  <h1>Settings</h1>
+  <details class="card" open><summary>Backup</summary><div class="dbody"><strong id="bLast">Nessun backup ancora</strong>
     <span class="mute">I dati stanno solo su questo telefono. Il backup crea un file Excel: nel menu Condividi scegli Google Drive o "Salva su File".</span>
     <button class="big" id="bNow">Fai un backup ora</button>
     <span class="mute" id="bMsg" aria-live="polite"></span>
-  </div>
-  <div class="card" style="display:flex;flex-direction:column;gap:8px">
-    <h2 style="margin:0">Promemoria backup</h2>
+    <h2 style="margin:8px 0 0;font-size:15px">Promemoria backup</h2>
     <div class="voci" id="bFreq"></div>
-    <span class="mute">Quando scade, all'apertura dell'app compare un avviso con il pulsante per fare il backup.</span>
-  </div>
-  <div class="card" style="display:flex;flex-direction:column;gap:8px">
-    <h2 style="margin:0">Esporta un file</h2>
-    <button class="ghost" id="xX">Excel (.xlsx) – tutti i dati</button>
+    <span class="mute">Quando scade, all'apertura dell'app compare un avviso con il pulsante per fare il backup.</span></div></details>
+  <details class="card"><summary>Esporta un file</summary><div class="dbody"><button class="ghost" id="xX">Excel (.xlsx) – tutti i dati</button>
     <button class="ghost" id="xPm">PDF – riepilogo del periodo in Grafici</button>
     <button class="ghost" id="xPy">PDF – riepilogo dell'anno</button>
-    <span class="mute" id="xMsg" aria-live="polite"></span>
-  </div>
-  <div class="card" style="display:flex;flex-direction:column;gap:8px">
-    <h2 style="margin:0">Importa dati</h2>
-    <span class="mute">Da un file Excel con la scheda Movimenti (un backup dell'app o i file dello storico). Le importazioni si sommano: per ogni mese contenuto nel file, le righe importate prima vengono sostituite, gli altri mesi e le spese inserite a mano restano.</span>
+    <span class="mute" id="xMsg" aria-live="polite"></span></div></details>
+  <details class="card"><summary>Importa dati</summary><div class="dbody"><span class="mute">Da un file Excel con la scheda Movimenti (un backup dell'app o i file dello storico). Le importazioni si sommano: per ogni mese contenuto nel file, le righe importate prima vengono sostituite, gli altri mesi e le spese inserite a mano restano.</span>
     <label class="ghost" style="display:flex;align-items:center;justify-content:center">Importa da file Excel<input type="file" id="iF" accept=".xlsx" hidden></label>
-    <span class="mute" id="iMsg" aria-live="polite"></span>
-  </div>
-  <div class="card" style="display:flex;flex-direction:column;gap:8px">
-    <h2 style="margin:0">Abbonamenti ricorrenti</h2>
-    <span class="mute">Contati da soli: i mensili ogni mese, gli annuali nel mese di rinnovo. Non inserirli anche a mano.</span>
+    <span class="mute" id="iMsg" aria-live="polite"></span></div></details>
+  <details class="card"><summary>Abbonamenti ricorrenti</summary><div class="dbody"><span class="mute">Contati da soli: i mensili ogni mese, gli annuali nel mese di rinnovo. Non inserirli anche a mano.</span>
     <div id="aList" style="display:flex;flex-direction:column;gap:6px"></div>
     <button class="ghost" id="aAdd">Aggiungi abbonamento</button>
-    <h2 style="margin:8px 0 0">Archivio abbonamenti</h2>
-    <div id="aArch" style="display:flex;flex-direction:column;gap:6px"></div>
-  </div>
-  <div class="card" style="display:flex;flex-direction:column;gap:8px">
-    <h2 style="margin:0">Lingua</h2>
-    <div class="seg" style="align-self:flex-start"><button id="lIt">Italiano</button><button id="lEn">English</button></div>
-  </div>
+    <h2 style="margin:8px 0 0;font-size:15px">Archivio abbonamenti</h2>
+    <div id="aArch" style="display:flex;flex-direction:column;gap:6px"></div></div></details>
+  <details class="card"><summary>Investimenti ricorrenti</summary><div class="dbody"><span class="mute">Versamenti periodici (es. PAC in ETF, fondo pensione), contati da soli come gli abbonamenti. Non inserirli anche a mano.</span>
+    <div id="vList" style="display:flex;flex-direction:column;gap:6px"></div>
+    <button class="ghost" id="vAdd">Aggiungi investimento</button>
+    <h2 style="margin:8px 0 0;font-size:15px">Archivio investimenti</h2>
+    <div id="vArch" style="display:flex;flex-direction:column;gap:6px"></div></div></details>
+  <details class="card"><summary>Lingua</summary><div class="dbody"><div class="seg" style="align-self:flex-start"><button id="lIt">Italiano</button><button id="lEn">English</button></div></div></details>
   <p class="mute" id="stat"></p>
 </section>
 
@@ -206,7 +212,7 @@ nav button.on{color:var(--ink);font-weight:700}
   <button data-v="gra"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Grafici</button>
   <button data-v="sto"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Storico</button>
   <button data-v="cat"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h7M3 12h11M3 18h15"/><circle cx="17" cy="6" r="2"/><circle cx="20" cy="12" r="2"/></svg>Categorie</button>
-  <button data-v="bak"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/><path d="M12 12v6M9 15l3-3 3 3"/></svg>Backup</button>
+  <button data-v="bak"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
 </nav>
 
 <!-- FOGLIO MODIFICA -->
@@ -223,13 +229,14 @@ dialog form{display:flex;flex-direction:column;gap:10px}
   <div class="mute">Categoria<div id="eCas" style="display:flex;flex-direction:column;gap:6px;margin-top:4px"></div></div>
   <label class="mute">Data<input type="date" id="eD"></label>
   <label class="mute">Nota<input id="eN" autocomplete="off"></label>
+  <button type="button" class="chip" id="eImp" aria-pressed="false" style="align-self:flex-start">IMPREVISTO</button>
   <button class="big" type="submit">Salva modifiche</button>
   <button class="ghost" type="button" id="eDup">Duplica con la data di oggi</button>
   <button class="ghost" type="button" id="eDel" style="color:var(--bad)">Elimina</button>
 </form></dialog>
 
 <dialog id="dAbb"><form id="fAbb">
-  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Abbonamento</h2><button type="button" class="chip" id="abClose">Chiudi</button></div>
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="abT">Abbonamento</h2><button type="button" class="chip" id="abClose">Chiudi</button></div>
   <label class="mute">Nome<input id="abN" autocomplete="off"></label>
   <label class="mute">Importo (€)<input id="abA" inputmode="decimal" autocomplete="off"></label>
   <div class="row"><label class="mute" style="flex:1">Frequenza<select id="abF"><option>Mensile</option><option>Annuale</option></select></label>
@@ -313,6 +320,8 @@ function abbFor(y,m){const key=y+'-'+pad(m),out=[];
     out.push({id:'abb-'+a.id+'-'+key,d,v:a.v||'Abbonamenti › Abbonamenti digitali',a:+a.a,n:a.nome,auto:1})}
   return out}
 function monthItems(y,m){const k=y+'-'+pad(m);return (S.months[k]||[]).concat(abbFor(y,m))}
+const stripe=c=>`repeating-linear-gradient(45deg,${c} 0 5px,rgba(255,255,255,.8) 5px 8px)`;
+function sumsImp(items){const r={};for(const it of items)if(it.imp){const g=gOf(it.v);r[g]=(r[g]||0)+it.a}return r}
 function sums(items){const r={};for(const g of ST.groups)r[g.n]=0;for(const it of items){const g=gOf(it.v);r[g]=(r[g]||0)+it.a}return r}
 const outTot=s=>OUTG.reduce((a,g)=>a+(s[g]||0),0)+(s['Senza categoria']||0);
 const inTot=s=>ING.reduce((a,g)=>a+(s[g]||0),0);
@@ -338,7 +347,9 @@ function show(v){document.querySelectorAll('.view').forEach(s=>s.classList.toggl
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 
 /* ---------- INSERISCI (a cascata) ---------- */
-const I={type:'U',group:'',cat:'',voce:'',raw:'',mode:'K',sp:false,sm:'eq'};
+const I={type:'U',group:'',cat:'',voce:'',raw:'',mode:'K',sp:false,sm:'eq',imp:false};
+const setPress=(el,on)=>el.setAttribute('aria-pressed',on?'true':'false');
+$('fImp').onclick=()=>{I.imp=!I.imp;setPress($('fImp'),I.imp)};
 function splitCalc(tot,m,v){if(m==='eq')return Math.round(tot*50)/100;if(m==='amt'){const x=num(v);return isFinite(x)?Math.min(x,tot):NaN}if(m==='pct'){const x=num(v);return isFinite(x)?Math.round(tot*x)/100:NaN}return tot}
 function drawSplit(){$('spOff').classList.toggle('on',!I.sp);$('spOn').classList.toggle('on',I.sp);$('spBox').hidden=!I.sp;
   document.querySelectorAll('[data-sm]').forEach(b=>b.classList.toggle('on',b.dataset.sm===I.sm));
@@ -387,21 +398,23 @@ $('save').onclick=()=>{const a=amtVal();
   if(!(a>0)){toast('Scrivi un importo');return}
   if(!I.voce||!INFO[I.voce]){toast('Scegli categoria e voce');return}
   const it={id:newId(),d:$('fDate').value||today(),v:I.voce,a,n:$('fNote').value.trim(),ts:Date.now()};
+  if(I.imp&&I.type!=='E')it.imp=true;
   if(I.sp&&I.type!=='E'){const mine=splitCalc(a,I.sm,$('spVal').value);if(!isFinite(mine)||mine<0){toast('Controlla la tua quota');return}it.a=mine;it.tot=a;it.sp={m:I.sm,v:I.sm==='eq'?50:num($('spVal').value),w:$('spWho').value.trim()}}
   addItem(it);toast((I.type==='E'?'Entrata':'Spesa')+' salvata: '+eur(it.a)+(it.tot?' (tot. '+eur(it.tot)+')':'')+' · '+INFO[it.v].v,()=>removeItem(it.id));
-  I.raw='';$('fNote').value='';$('fDate').value=today();$('spVal').value='';I.sp=false;drawSplit();drawAmt();if(I.mode==='W')setMode('W')};
+  I.raw='';$('fNote').value='';$('fDate').value=today();$('spVal').value='';I.sp=false;I.imp=false;setPress($('fImp'),false);drawSplit();drawAmt();if(I.mode==='W')setMode('W')};
 function drawHead(){const d=new Date(),s=sums(monthItems(d.getFullYear(),d.getMonth()+1));$('monthLbl').textContent=MESI[d.getMonth()]+' '+d.getFullYear()+' · uscite finora';$('monthTot').textContent=eur(outTot(s))}
 
 /* ---------- GRAFICI ---------- */
 const G={y:new Date().getFullYear(),m:new Date().getMonth()+1,f:'Tutte',mode:'M',view:'B'};
 $('gvB').onclick=()=>{G.view='B';renderG()};
 $('gTrack').onchange=e=>{S.cfg.track=e.target.value;persist();if(e.target.value){G.f=e.target.value}renderG()};$('gvP').onclick=()=>{G.view='P';renderG()};
-function pie(parts,tot){if(!tot)return '<span class="mute">Nessuna uscita</span>';let a0=-Math.PI/2,h='';const R=70,r=42,cx=80,cy=80;
-  for(const [n,v,c] of parts){if(v<=0)continue;const a1=a0+v/tot*2*Math.PI,lg=a1-a0>Math.PI?1:0;
+function pie(parts,tot){if(!tot)return '<span class="mute">Nessuna uscita</span>';let a0=-Math.PI/2,h='',defs='';const R=70,r=42,cx=80,cy=80;
+  parts.forEach(([n,v,c0,st],i)=>{if(st)defs+=`<pattern id="pst${i}" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)"><rect width="8" height="8" fill="${c0}"/><rect width="3" height="8" fill="#fff" fill-opacity=".8"/></pattern>`});
+  for(const [i,[n,v,c1,st]] of parts.entries()){if(v<=0)continue;const c=st?`url(#pst${i})`:c1;const a1=a0+v/tot*2*Math.PI,lg=a1-a0>Math.PI?1:0;
     const p=(a,rr)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a)].map(x=>x.toFixed(2)).join(' ');
     h+=v>=tot?`<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${c}" stroke-width="${R-r}"/>`:`<path d="M ${p(a0,R)} A ${R} ${R} 0 ${lg} 1 ${p(a1,R)} L ${p(a1,r)} A ${r} ${r} 0 ${lg} 0 ${p(a0,r)} Z" fill="${c}"/>`;a0=a1}
-  const leg=parts.filter(x=>x[1]>0).map(([n,v,c])=>`<div class="row" style="gap:6px;font-size:13px"><span style="width:10px;height:10px;border-radius:5px;background:${c};flex:none"></span>${esc(n)}: <strong>${Math.round(v/tot*100)}%</strong></div>`).join('');
-  return `<div class="row" style="gap:16px;align-items:center"><svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="Torta delle uscite">${h}</svg><div style="display:flex;flex-direction:column;gap:6px">${leg}</div></div>`}
+  const leg=parts.filter(x=>x[1]>0).map(([n,v,c,st])=>`<div class="row" style="gap:6px;font-size:13px"><span style="width:10px;height:10px;border-radius:5px;background:${st?stripe(c):c};flex:none"></span>${esc(n)}: <strong>${Math.round(v/tot*100)}%</strong></div>`).join('');
+  return `<div class="row" style="gap:16px;align-items:center"><svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="Torta delle uscite"><defs>${defs}</defs>${h}</svg><div style="display:flex;flex-direction:column;gap:6px">${leg}</div></div>`}
 $('gPrev').onclick=()=>{if(G.mode==='Y')G.y--;else if(--G.m<1){G.m=12;G.y--}renderG()};
 $('gNext').onclick=()=>{if(G.mode==='Y')G.y++;else if(++G.m>12){G.m=1;G.y++}renderG()};
 $('gYp').onclick=()=>{G.y--;renderG()};$('gYn').onclick=()=>{G.y++;renderG()};
@@ -417,10 +430,11 @@ function renderG(){fillFilter();
   $('gIn').textContent=eur(inc);$('gOut').textContent=eur(out);
   const net=inc-out;$('gNet').textContent=(net<0?'− ':'+ ')+eur(Math.abs(net));$('gNet').style.color=net<0?'var(--bad)':'var(--N)';
   $('gvB').classList.toggle('on',G.view!=='P');$('gvP').classList.toggle('on',G.view==='P');$('gBar').hidden=G.view==='P';$('gPie').hidden=G.view!=='P';
-  $('gPie').innerHTML=G.view==='P'?pie(OUTG.map(g=>[g,s[g]||0,GC[g]]),out):'';
-  $('gBar').innerHTML=out?OUTG.map(g=>`<div style="width:${(s[g]||0)/out*100}%;background:${GC[g]}"></div>`).join(''):'';
+  const si=sumsImp(items);
+  $('gPie').innerHTML=G.view==='P'?pie(OUTG.flatMap(g=>[[g,(s[g]||0)-(si[g]||0),GC[g]],[g+' (imprevisti)',si[g]||0,GC[g],1]]),out):'';
+  $('gBar').innerHTML=out?OUTG.map(g=>`<div style="width:${((s[g]||0)-(si[g]||0))/out*100}%;background:${GC[g]}"></div><div style="width:${(si[g]||0)/out*100}%;background:${stripe(GC[g])}"></div>`).join(''):'';
   $('g3').style.gridTemplateColumns=`repeat(${Math.min(OUTG.length,3)},minmax(0,1fr))`;
-  $('g3').innerHTML=OUTG.map(g=>{const v=s[g]||0,p=out?v/out:0,id=gIdeal(g),d=inc?v-id*inc:0,saving=/rispar|fondo|invest/i.test(g);return `<div><div style="font-size:13px;font-weight:600;color:${GC[g]}">${esc(g)}</div><div style="font-weight:700">${eur0(v)}</div><div class="mute" style="font-size:12px">${Math.round(p*100)}% · ideale ${Math.round(id*100)}%</div>${inc&&id?`<div style="font-size:12px;color:${(saving?d<0:d>0)?'var(--bad)':'var(--mute)'}">${d>0?'+':''}${eur0(d)} vs ideale</div>`:''}</div>`}).join('');
+  $('g3').innerHTML=OUTG.map(g=>{const v=s[g]||0,p=out?v/out:0,id=gIdeal(g),d=inc?v-id*inc:0,saving=/rispar|fondo|invest/i.test(g);return `<div><div style="font-size:13px;font-weight:600;color:${GC[g]}">${esc(g)}</div><div style="font-weight:700">${eur0(v)}</div><div class="mute" style="font-size:12px">${Math.round(p*100)}% · ideale ${Math.round(id*100)}%</div>${si[g]?`<div style="font-size:12px"><span class="impb" style="margin:0">IMPR.</span> ${eur0(si[g])}</div>`:''}${inc&&id?`<div style="font-size:12px;color:${(saving?d<0:d>0)?'var(--bad)':'var(--mute)'}">${d>0?'+':''}${eur0(d)} vs ideale</div>`:''}</div>`}).join('');
   const tk=S.cfg.track??'m:Skydive+BASE';
   $('gTrack').innerHTML='<option value="">Nessuna (riepilogo semplice)</option><optgroup label="Categorie">'+ST.cats.filter(c=>!isIn(c.g)).map(c=>`<option value="m:${esc(c.n)}">${esc(c.n)}</option>`).join('')+'</optgroup><optgroup label="Voci">'+VOCI.filter(v=>!isIn(INFO[v].g)).map(v=>`<option value="v:${esc(v)}">${esc(v)}</option>`).join('')+'</optgroup>';
   $('gTrack').value=tk;if($('gTrack').value!==tk)$('gTrack').value='';
@@ -431,9 +445,9 @@ function renderG(){fillFilter();
   $('gSaldo').innerHTML=(inc?'':`<span class="mute">${G.mode==='Y'?'Nessuna entrata segnata in questo anno.':'Nessuna entrata segnata questo mese.'}</span> `)+tl;
   $('gYearT').textContent='Andamento '+G.y;
   const cols=[];let mx=0;
-  for(let m=1;m<=12;m++){const its=monthItems(G.y,m).filter(x=>match(x,G.f));const parts={};for(const x of its){const g=gOf(x.v);parts[g]=(parts[g]||0)+x.a}const t=its.reduce((a,b)=>a+b.a,0);mx=Math.max(mx,t);cols.push({parts,t})}
+  for(let m=1;m<=12;m++){const its=monthItems(G.y,m).filter(x=>match(x,G.f));const parts={},ip={};for(const x of its){const g=gOf(x.v);parts[g]=(parts[g]||0)+x.a;if(x.imp)ip[g]=(ip[g]||0)+x.a}const t=its.reduce((a,b)=>a+b.a,0);mx=Math.max(mx,t);cols.push({parts,ip,t})}
   const order=[...OUTG].reverse().concat(ING);
-  $('gCols').innerHTML=cols.map((c,i)=>`<button type="button" data-m="${i+1}" class="${G.mode==='M'&&i+1===G.m?'sel':''}" aria-label="${MESI[i]}: ${eur(c.t)}">${order.filter(g=>c.parts[g]>0).map(g=>`<div style="height:${mx?c.parts[g]/mx*100:0}%;background:${GC[g]}"></div>`).join('')}</button>`).join('');
+  $('gCols').innerHTML=cols.map((c,i)=>`<button type="button" data-m="${i+1}" class="${G.mode==='M'&&i+1===G.m?'sel':''}" aria-label="${MESI[i]}: ${eur(c.t)}">${order.filter(g=>c.parts[g]>0).map(g=>`${c.ip[g]?`<div style="height:${mx?c.ip[g]/mx*100:0}%;background:${stripe(GC[g])}"></div>`:''}<div style="height:${mx?(c.parts[g]-(c.ip[g]||0))/mx*100:0}%;background:${GC[g]}"></div>`).join('')}</button>`).join('');
   $('gLab').innerHTML=MESI.map((m,i)=>`<span style="${G.mode==='M'&&i+1===G.m?'font-weight:700;color:var(--ink)':''}">${m[0]}</span>`).join('');
   const vals=cols.map(c=>c.t).filter(t=>t>0),avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;
   const hi=cols.reduce((b,c,i)=>c.t>cols[b].t?i:b,0);
@@ -442,10 +456,30 @@ function renderG(){fillFilter();
   const top=Object.entries(by).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6),tm=top[0]?.[1]||1;
   $('gTopT').textContent=G.mode==='Y'?'Voci più alte del '+G.y:'Voci più alte di '+MESI[G.m-1].toLowerCase();
   $('gTop').innerHTML=top.length?top.map(([k,v])=>{const g=INFO[k]?.g||ST.cats.find(c=>c.n===k)?.g;return `<div><div class="row" style="justify-content:space-between;font-size:14px"><span>${esc(k)}</span><strong>${eur(v)}</strong></div><div class="hb"><i style="width:${v/tm*100}%;background:${GC[g]||'#888'}"></i></div></div>`}).join(''):'<span class="mute">Nessuna spesa in questo periodo</span>'}
+/* riordino sezioni */
+function applyOrder(){const o=S.cfg.gOrder||[];const box=$('gSecs');o.forEach(k=>{const el=box.querySelector(`[data-sec="${k}"]`);if(el)box.appendChild(el)})}
+function saveOrder(){S.cfg.gOrder=[...$('gSecs').children].map(e=>e.dataset.sec);persist()}
+function reo(on){$('gSecs').classList.toggle('reo',on);$('gReo').hidden=!on}
+$('gReoDone').onclick=()=>reo(false);
+let lp=null;
+$('gSecs').addEventListener('pointerdown',e=>{if($('gSecs').classList.contains('reo')||e.target.closest('button,select,input,a'))return;const sx=e.clientX,sy=e.clientY;
+  lp={t:setTimeout(()=>{reo(true);lp=null;try{navigator.vibrate?.(20)}catch(_){}},550),sx,sy}});
+['pointerup','pointercancel'].forEach(t=>$('gSecs').addEventListener(t,()=>{if(lp){clearTimeout(lp.t);lp=null}}));
+$('gSecs').addEventListener('pointermove',e=>{if(lp&&(Math.abs(e.clientX-lp.sx)>8||Math.abs(e.clientY-lp.sy)>8)){clearTimeout(lp.t);lp=null}});
+$('gSecs').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;const sec=b.closest('.sec'),d=+b.dataset.mv;
+  if(d<0&&sec.previousElementSibling)sec.parentNode.insertBefore(sec,sec.previousElementSibling);if(d>0&&sec.nextElementSibling)sec.parentNode.insertBefore(sec.nextElementSibling,sec);saveOrder()});
+let drg=null;
+$('gSecs').addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g||!$('gSecs').classList.contains('reo'))return;e.preventDefault();const sec=g.closest('.sec');g.setPointerCapture(e.pointerId);drg={sec,y:e.clientY};sec.classList.add('drag')});
+$('gSecs').addEventListener('pointermove',e=>{if(!drg)return;const dy=e.clientY-drg.y;drg.sec.style.transform=`translateY(${dy}px)`;
+  const sibs=[...$('gSecs').children].filter(x=>x!==drg.sec);for(const x of sibs){const r=x.getBoundingClientRect(),mid=r.top+r.height/2;
+    if(e.clientY<mid&&x===drg.sec.previousElementSibling){const before=drg.sec.getBoundingClientRect().top;$('gSecs').insertBefore(drg.sec,x);drg.y+=drg.sec.getBoundingClientRect().top-before;drg.sec.style.transform=`translateY(${e.clientY-drg.y}px)`;break}
+    if(e.clientY>mid&&x===drg.sec.nextElementSibling){const before=drg.sec.getBoundingClientRect().top;$('gSecs').insertBefore(x,drg.sec);drg.y+=drg.sec.getBoundingClientRect().top-before;drg.sec.style.transform=`translateY(${e.clientY-drg.y}px)`;break}}});
+['pointerup','pointercancel'].forEach(t=>$('gSecs').addEventListener(t,()=>{if(!drg)return;drg.sec.style.transform='';drg.sec.classList.remove('drag');drg=null;saveOrder()}));
 $('gCols').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(m){G.m=+m;G.mode='M';renderG()}};
 
 /* ---------- STORICO ---------- */
-const F={g:'Tutte',v:'',m:'',q:''};
+const F={g:'Tutte',v:'',m:'',q:'',imp:false};
+$('sImp').onclick=()=>{F.imp=!F.imp;setPress($('sImp'),F.imp);renderS()};
 $('sG').onclick=e=>{const g=e.target.closest('button')?.dataset.g;if(!g)return;F.g=g;renderS()};
 $('sV').onchange=e=>{F.v=e.target.value;renderS()};$('sM').onchange=e=>{F.m=e.target.value;renderS()};
 let qt;$('sQ').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{F.q=e.target.value.trim().toLowerCase();renderS()},150)};
@@ -456,13 +490,13 @@ function renderS(){
   const ms=monthsList();if(!F.m)F.m=ms[0];
   $('sM').innerHTML='<option value="*">Tutti i mesi</option>'+ms.map(k=>`<option value="${k}">${MESI[+k.slice(5)-1].slice(0,3)} ${k.slice(0,4)}</option>`).join('');$('sM').value=F.m;
   let its=F.m==='*'?ms.flatMap(k=>monthItems(+k.slice(0,4),+k.slice(5))):monthItems(+F.m.slice(0,4),+F.m.slice(5));
-  its=its.filter(x=>(F.g==='Tutte'||gOf(x.v)===F.g)&&(!F.v||x.v===F.v)&&(!F.q||(x.n||'').toLowerCase().includes(F.q)||x.v.toLowerCase().includes(F.q)));
+  its=its.filter(x=>(F.g==='Tutte'||gOf(x.v)===F.g)&&(!F.v||x.v===F.v)&&(!F.q||(x.n||'').toLowerCase().includes(F.q)||x.v.toLowerCase().includes(F.q))&&(!F.imp||x.imp));
   its.sort((a,b)=>b.d.localeCompare(a.d)||(b.ts||0)-(a.ts||0));
   const tot=its.reduce((a,b)=>a+(isIn(gOf(b.v))?0:b.a),0),paid=its.reduce((a,b)=>a+(isIn(gOf(b.v))?0:(b.tot??b.a)),0);
   $('sCount').textContent=its.length+' movimenti';$('sSum').innerHTML='Tua quota '+eur(tot)+(Math.abs(paid-tot)>.005?'<br><span class="mute">Pagato in totale '+eur(paid)+'</span>':'');
   const shown=its.slice(0,300);let h='',day='';
   for(const x of shown){if(x.d!==day){day=x.d;const dt=its.filter(y=>y.d===day&&!isIn(gOf(y.v))).reduce((a,b)=>a+b.a,0);h+=`<div class="dayh"><span>${day===today()?'Oggi · ':''}${fmtD(day)}</span><span>${eur(dt)}</span></div>`}
-    const i=INFO[x.v]||{v:x.v,m:'Voce non più presente'};h+=`<button type="button" class="it" data-id="${esc(x.id)}"><span class="dot" style="background:${colOf(x.v)}"></span><span class="t"><span style="font-weight:600;font-size:15px">${esc(i.v)}</span><span class="mute">${esc([x.n,x.auto?'automatico':'',x.sp?'diviso con '+(x.sp.w||'altri'):''].filter(Boolean).join(' · ')||i.m)}</span></span><span style="text-align:right"><strong style="${x.a<0||isIn(gOf(x.v))?'color:var(--N)':''}">${eur(x.a)}</strong>${x.tot?`<br><span class="mute">tot. ${eur(x.tot)}</span>`:''}</span></button>`}
+    const i=INFO[x.v]||{v:x.v,m:'Voce non più presente'};h+=`<button type="button" class="it" data-id="${esc(x.id)}"><span class="dot" style="background:${colOf(x.v)}"></span><span class="t"><span style="font-weight:600;font-size:15px">${esc(i.v)}${x.imp?'<span class="impb">IMPREVISTO</span>':''}</span><span class="mute">${esc([x.n,x.auto?'automatico':'',x.sp?'diviso con '+(x.sp.w||'altri'):''].filter(Boolean).join(' · ')||i.m)}</span></span><span style="text-align:right"><strong style="${x.a<0||isIn(gOf(x.v))?'color:var(--N)':''}">${eur(x.a)}</strong>${x.tot?`<br><span class="mute">tot. ${eur(x.tot)}</span>`:''}</span></button>`}
   if(its.length>300)h+=`<p class="mute">Mostrati i primi 300: restringi i filtri per vedere gli altri.</p>`;
   $('sList').innerHTML=h||'<p class="mute">Nessun movimento con questi filtri.</p>'}
 $('sList').onclick=e=>{const id=e.target.closest('.it')?.dataset.id;if(!id)return;if(id.startsWith('abb-')){show('bak');toast('Gli abbonamenti si modificano qui, in fondo');return}openEdit(id)};
@@ -483,14 +517,15 @@ const optsV=sel=>{$(sel).innerHTML=ST.groups.map(g=>ST.cats.filter(c=>c.g===g.n)
 let editId=null,delArm=false;
 function find(id){for(const k in S.months){const x=S.months[k].find(y=>y.id===id);if(x)return x}}
 function openEdit(id){const x=find(id);if(!x)return;eGet=cascade($('eCas'),x.v);editId=id;delArm=false;$('eDel').textContent='Elimina';
-  $('eA').value=String(x.tot??x.a).replace('.',',');$('eSm').value=x.sp?.m||'';$('eSv').value=x.sp&&x.sp.m!=='eq'?String(x.sp.v).replace('.',','):'';eSplit();$('eD').value=x.d;$('eN').value=x.n||'';$('dEdit').showModal()}
+  $('eA').value=String(x.tot??x.a).replace('.',',');setPress($('eImp'),!!x.imp);$('eSm').value=x.sp?.m||'';$('eSv').value=x.sp&&x.sp.m!=='eq'?String(x.sp.v).replace('.',','):'';eSplit();$('eD').value=x.d;$('eN').value=x.n||'';$('dEdit').showModal()}
 $('eClose').onclick=()=>$('dEdit').close();
 function eSplit(){const m=$('eSm').value,t=num($('eA').value);$('eSvL').hidden=!m||m==='eq';$('eSvL').firstChild.textContent=m==='pct'?'Mia %':'Mia parte €';
   const mine=m?splitCalc(t,m,$('eSv').value):t;$('eSinfo').textContent=m&&isFinite(mine)&&isFinite(t)?'Tua quota '+eur(mine)+' · altri '+eur(t-mine):''}
+$('eImp').onclick=()=>setPress($('eImp'),$('eImp').getAttribute('aria-pressed')!=='true');
 $('eSm').onchange=eSplit;$('eSv').oninput=eSplit;$('eA').addEventListener('input',eSplit);
 $('fEdit').onsubmit=e=>{e.preventDefault();const a=num($('eA').value);if(!isFinite(a)||a===0){toast('Importo non valido');return}
   const old=removeItem(editId);if(!old)return;const nv=eGet();if(!INFO[nv]){toast('Scegli una voce');addItem(old);return}
-  const m=$('eSm').value;const rec={...old,a,v:nv,d:$('eD').value||old.d,n:$('eN').value.trim()};delete rec.tot;delete rec.sp;
+  const m=$('eSm').value;const rec={...old,a,v:nv,d:$('eD').value||old.d,n:$('eN').value.trim()};delete rec.tot;delete rec.sp;delete rec.imp;if($('eImp').getAttribute('aria-pressed')==='true')rec.imp=true;
   if(m){const mine=splitCalc(a,m,$('eSv').value);if(!isFinite(mine)){toast('Controlla la tua quota');addItem(old);return}rec.a=mine;rec.tot=a;rec.sp={m,v:m==='eq'?50:num($('eSv').value),w:old.sp?.w||S.cfg.partner||''}}
   addItem(rec);$('dEdit').close();toast('Modifica salvata')};
 $('eDup').onclick=()=>{const x=find(editId);if(!x)return;addItem({...x,id:newId(),d:today(),ts:Date.now(),src:undefined});$('dEdit').close();toast('Duplicata con data di oggi')};
@@ -499,21 +534,25 @@ $('eDel').onclick=()=>{if(!delArm){delArm=true;$('eDel').textContent='Tocca di n
 /* ---------- abbonamenti ---------- */
 $('abM').innerHTML=MESI.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
 let abbId=null;
-function drawAbb(){const now=today();const isArc=a=>!!a.stop||(a.al&&a.al<now);const act=S.abb.filter(a=>!isArc(a)),arc=S.abb.filter(isArc);
+function drawAbb(){const now=today();const isArc=a=>!!(a.stop||(a.al&&a.al<now));const isInv=a=>a.k==='inv';
   const row=a=>`<button type="button" class="it" data-a="${esc(a.id)}" style="background:var(--bg)"><span class="t"><span style="font-weight:600">${esc(a.nome)}</span><span class="mute">${a.f==='Annuale'?'Annuale · '+(+a.g||1)+' '+MESI[(+a.m||1)-1]:'Mensile · giorno '+(+a.g||1)}${a.dal?' · dal '+fmtD(a.dal):''}${a.al?' · al '+fmtD(a.al):''}${a.stop?' · interrotto il '+fmtD(a.stop):''}</span></span><strong>${eur(+a.a||0)}</strong></button>`;
-  $('aList').innerHTML=act.length?act.map(row).join(''):'<span class="mute">Nessun abbonamento attivo</span>';
-  $('aArch').innerHTML=arc.length?arc.map(row).join(''):'<span class="mute">Nessun abbonamento interrotto</span>'}
-let abArm='';
-function openAbb(id){const a=S.abb.find(x=>x.id===id)||{nome:'',a:'',f:'Mensile',m:new Date().getMonth()+1,g:new Date().getDate(),dal:today(),al:'',v:'Abbonamenti › Abbonamenti digitali'};abbId=id||null;abArm='';
+  const L=(inv,arch)=>S.abb.filter(a=>isInv(a)===inv&&isArc(a)===arch);
+  $('aList').innerHTML=L(false,false).map(row).join('')||'<span class="mute">Nessun abbonamento attivo</span>';
+  $('aArch').innerHTML=L(false,true).map(row).join('')||'<span class="mute">Nessun abbonamento interrotto</span>';
+  $('vList').innerHTML=L(true,false).map(row).join('')||'<span class="mute">Nessun investimento ricorrente attivo</span>';
+  $('vArch').innerHTML=L(true,true).map(row).join('')||'<span class="mute">Nessun investimento interrotto</span>'}
+let abArm='',abKind='';
+function openAbb(id,kind){const inv0=kind==='inv';const a=S.abb.find(x=>x.id===id)||{nome:'',a:'',f:'Mensile',m:new Date().getMonth()+1,g:new Date().getDate(),dal:today(),al:'',v:inv0&&INFO['Risparmi › Investimenti']?'Risparmi › Investimenti':'Abbonamenti › Abbonamenti digitali',k:inv0?'inv':undefined};abbId=id||null;abArm='';abKind=a.k||'';
+  $('abT').textContent=a.k==='inv'?'Investimento ricorrente':'Abbonamento';
   $('abG').value=a.g||1;$('abStop').hidden=!id||!!a.stop||!!(a.al&&a.al<today());$('abStop').textContent='Interrompi (i pagamenti passati restano)';$('abDel').textContent='Elimina tutto (cancella anche i pagamenti passati)';
   $('abN').value=a.nome;$('abA').value=a.a?String(a.a).replace('.',','):'';$('abF').value=a.f;$('abM').value=a.m||1;$('abDal').value=a.dal||'';$('abAl').value=a.al||'';abGet=cascade($('abCas'),a.v);$('abDel').hidden=!id;$('dAbb').showModal()}
 $('abStop').onclick=()=>{const a=S.abb.find(x=>x.id===abbId);if(!a)return;if(abArm!=='s'){abArm='s';$('abStop').textContent='Tocca di nuovo: si ferma da oggi e va in archivio';return}
-  a.al=$('abAl').value&&$('abAl').value<today()?$('abAl').value:today();a.stop=today();saveAbb();$('dAbb').close();renderAll();toast('Abbonamento interrotto: i pagamenti passati restano')};
-$('aList').onclick=$('aArch').onclick=e=>{const id=e.target.closest('[data-a]')?.dataset.a;if(id)openAbb(id)};
-$('aAdd').onclick=()=>openAbb(null);$('abClose').onclick=()=>$('dAbb').close();
+  a.al=$('abAl').value&&$('abAl').value<today()?$('abAl').value:today();a.stop=today();saveAbb();$('dAbb').close();renderAll();toast((a.k==='inv'?'Investimento':'Abbonamento')+' interrotto: i pagamenti passati restano')};
+$('vList').onclick=$('vArch').onclick=$('aList').onclick=$('aArch').onclick=e=>{const id=e.target.closest('[data-a]')?.dataset.a;if(id)openAbb(id)};
+$('aAdd').onclick=()=>openAbb(null);$('vAdd').onclick=()=>openAbb(null,'inv');$('abClose').onclick=()=>$('dAbb').close();
 $('fAbb').onsubmit=e=>{e.preventDefault();const a=num($('abA').value);if(!$('abN').value.trim()||!(a>0)){toast('Serve nome e importo');return}
   const g=Math.min(31,Math.max(1,parseInt($('abG').value)||1)),old=S.abb.find(x=>x.id===abbId)||{};
-  const rec={...old,id:abbId||newId(),nome:$('abN').value.trim(),a,f:$('abF').value,m:+$('abM').value,g,dal:$('abDal').value,al:$('abAl').value,v:INFO[abGet()]?abGet():'Abbonamenti › Abbonamenti digitali'};if(!rec.al)delete rec.stop;
+  const rec={...old,k:abKind||undefined,id:abbId||newId(),nome:$('abN').value.trim(),a,f:$('abF').value,m:+$('abM').value,g,dal:$('abDal').value,al:$('abAl').value,v:INFO[abGet()]?abGet():'Abbonamenti › Abbonamenti digitali'};if(!rec.al)delete rec.stop;
   const i=S.abb.findIndex(x=>x.id===rec.id);if(i>=0)S.abb[i]=rec;else S.abb.push(rec);saveAbb();$('dAbb').close();renderAll()};
 $('abDel').onclick=()=>{if(abArm!=='d'){abArm='d';$('abDel').textContent='Tocca di nuovo: spariscono anche tutti i pagamenti passati';return}S.abb=S.abb.filter(x=>x.id!==abbId);saveAbb();$('dAbb').close();renderAll();toast('Abbonamento e pagamenti eliminati')};
 
@@ -581,10 +620,10 @@ function lib(url,glob){return libs[url]||(libs[url]=new Promise((ok,ko)=>{if(win
 const XLSXu='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 const PDFu='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
 async function buildXlsx(){const X=await lib(XLSXu,'XLSX');const wb=X.utils.book_new();
-  const mov=[['Data','Voce','Importo','Nota','Gruppo','Categoria','Totale pagato','Diviso con','Divisione','ID']];
-  for(const x of allItems().sort((a,b)=>a.d.localeCompare(b.d)))mov.push([x.d,x.v,x.a,x.n||'',gOf(x.v),INFO[x.v]?.m||x.v.split(' › ')[0],x.tot??'',x.sp?.w||'',x.sp?x.sp.m+':'+x.sp.v:'',x.id]);
+  const mov=[['Data','Voce','Importo','Nota','Gruppo','Categoria','Totale pagato','Diviso con','Divisione','ID','Imprevisto']];
+  for(const x of allItems().sort((a,b)=>a.d.localeCompare(b.d)))mov.push([x.d,x.v,x.a,x.n||'',gOf(x.v),INFO[x.v]?.m||x.v.split(' › ')[0],x.tot??'',x.sp?.w||'',x.sp?x.sp.m+':'+x.sp.v:'',x.id,x.imp?'sì':'']);
   X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(mov),'Movimenti');
-  const ab=[['Nome','Importo','Frequenza','Mese di rinnovo','Dal','Fino a','Voce','Giorno','Interrotto il']];for(const a of S.abb)ab.push([a.nome,+a.a,a.f,a.f==='Annuale'?MESI_IT[(+a.m||1)-1]:'',a.dal||'',a.al||'',a.v,+a.g||1,a.stop||'']);
+  const ab=[['Nome','Importo','Frequenza','Mese di rinnovo','Dal','Fino a','Voce','Giorno','Interrotto il','Tipo']];for(const a of S.abb)ab.push([a.nome,+a.a,a.f,a.f==='Annuale'?MESI_IT[(+a.m||1)-1]:'',a.dal||'',a.al||'',a.v,+a.g||1,a.stop||'',a.k==='inv'?'Investimento':'Abbonamento']);
   X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(ab),'Abbonamenti');
   const cr=[['Gruppo','Ideale %','Entrate?','Categoria','Voce']];for(const c of ST.cats){const g=ST.groups.find(x=>x.n===c.g)||{};for(const v of c.v)cr.push([c.g,g.ideal??'',g.inc?'sì':'',c.n,v])}
   X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(cr),'Categorie');
@@ -644,13 +683,14 @@ async function importWb(bytes){const X=await lib(XLSXu,'XLSX');const wb=X.read(b
   const ws=wb.Sheets['Movimenti'];if(!ws)throw new Error('manca la scheda Movimenti');
   const rows=X.utils.sheet_to_json(ws,{header:1,raw:true});const add={};let n=0,skip=0,newV=0;const before=VOCI.length;
   const byId=new Map();for(const k in S.months)for(const x of S.months[k])byId.set(x.id,k);let repl=0;
-  for(const r of rows.slice(1)){let [d,v,a,note,g,m,tot,who,mode,rid]=r;if(!v||a===undefined||a==='')continue;
+  for(const r of rows.slice(1)){let [d,v,a,note,g,m,tot,who,mode,rid,impf]=r;if(!v||a===undefined||a==='')continue;
     if(d instanceof Date)d=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
     else if(typeof d==='number'){const t=new Date(Math.round((d-25569)*864e5));d=t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate())}
     else if(typeof d==='string'&&/^\d{2}\/\d{2}\/\d{4}/.test(d)){const [gg,mm,yy]=d.split('/');d=yy.slice(0,4)+'-'+mm+'-'+gg}
     const amount=typeof a==='number'?a:num(a);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(String(d))||!isFinite(amount)||!ensureVoce(String(v),g,m)){skip++;continue}
     const it={id:'i'+newId()+n,d,v:String(v),a:Math.round(amount*100)/100,n:String(note||''),src:'imp'};
+    if(impf&&/^s|^y|^1|^true/i.test(String(impf)))it.imp=true;
     if(tot!==undefined&&tot!==''&&isFinite(+tot)){it.tot=+tot;const [sm,sv]=String(mode||'eq:50').split(':');it.sp={m:sm||'eq',v:+sv||50,w:String(who||'')}}
     if(rid&&byId.has(String(rid))){const k0=byId.get(String(rid));S.months[k0]=S.months[k0].filter(x=>x.id!==String(rid));if(!S.months[k0].length)delete S.months[k0];const x0={...it,id:String(rid)};if(!String(rid).startsWith('i'))delete x0.src;const k=ym(d);(S.months[k]=S.months[k]||[]).push(x0);repl++;n++;continue}
     if(rid){it.id=String(rid);if(!it.id.startsWith('i'))delete it.src;const k=ym(d);(S.months[k]=S.months[k]||[]).push(it);n++;continue}
@@ -662,13 +702,13 @@ async function importWb(bytes){const X=await lib(XLSXu,'XLSX');const wb=X.read(b
   if(wa&&!S.abb.length){const ar=X.utils.sheet_to_json(wa,{header:1,raw:true});for(const r of ar.slice(1)){const [nome,a,f,m,dal,al,v]=r;if(!nome||!a)continue;
     const mi=MESI_IT.indexOf(String(m||''))+1;const gg=r[7],stop=r[8];const toYm=x=>x instanceof Date?x.getFullYear()+'-'+pad(x.getMonth()+1):typeof x==='number'?(t=>t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1))(new Date(Math.round((x-25569)*864e5))):(typeof x==='string'&&/^\d{4}-\d{2}/.test(x)?x.slice(0,7):'');
     const toD=x=>x instanceof Date?x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate()):typeof x==='number'?(t=>t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate()))(new Date(Math.round((x-25569)*864e5))):(typeof x==='string'&&/^\d{4}-\d{2}(-\d{2})?$/.test(x)?x:'');
-    S.abb.push({id:newId()+na,nome:String(nome),a:+a,f:f==='Annuale'?'Annuale':'Mensile',m:mi||1,g:+gg||1,dal:toD(dal),al:toD(al),stop:toD(stop)||undefined,v:INFO[v]?v:'Abbonamenti › Abbonamenti digitali'});na++}migrateAbb();saveAbb()}
+    S.abb.push({id:newId()+na,nome:String(nome),a:+a,f:f==='Annuale'?'Annuale':'Mensile',m:mi||1,g:+gg||1,dal:toD(dal),al:toD(al),stop:toD(stop)||undefined,k:/invest/i.test(String(r[9]||''))?'inv':undefined,v:INFO[v]?v:'Abbonamenti › Abbonamenti digitali'});na++}migrateAbb();saveAbb()}
   persist();
   renderAll();const yrs=[...new Set(Object.values(add).flat().map(x=>x.d.slice(0,4)))].sort();
   return `Importati ${n} movimenti${yrs.length?' ('+yrs[0]+(yrs.length>1?'–'+yrs[yrs.length-1]:'')+')':''}${na?' e '+na+' abbonamenti':''}${newV?', '+newV+' voci nuove aggiunte':''}${skip?' · '+skip+' righe saltate':''}.`}
 $('iF').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('iMsg').textContent='Leggo il file…';try{$('iMsg').textContent=await importWb(new Uint8Array(await f.arrayBuffer()))}catch(er){$('iMsg').textContent='Importazione non riuscita: '+er.message}e.target.value=''};
 /* ---------- lingua ---------- */
-const EN={'Inserisci':'Add','Grafici':'Charts','Storico':'History','Categorie':'Categories','Backup':'Backup','Uscita':'Expense','Entrata':'Income','Tastiera':'Keypad','Rotella':'Wheel','Solo mia':'Only mine','Divisa':'Shared','= Metà':'= Half','1,23 Importo':'1.23 Amount','% Percentuale':'% Percent','con':'with','La mia parte (€)':'My share (€)','La mia percentuale (%)':'My percentage (%)','La tua quota:':'Your share:',"Scrivi l'importo totale pagato":'Enter the total amount paid','Data':'Date','Nota (facoltativa)':'Note (optional)','Salva spesa':'Save expense','Salva entrata':'Save income','Recenti':'Recent','Categoria':'Category','Mese':'Month','Anno':'Year','« Anno':'« Year','Anno »':'Year »','Entrate':'Income','Uscite':'Expenses','ENTRATE vs USCITE':'INCOME vs EXPENSES','Barre':'Bars','Torta':'Pie','Tutte le uscite':'All expenses','Gruppi':'Groups','Voci':'Items','Di cui Skydive+BASE:':'Of which Skydive+BASE:','Nessuna spesa in questo periodo':'No expenses in this period','Nessun dato per questo filtro':'No data for this filter','Nessuna uscita':'No expenses','Cerca nelle note o nelle voci':'Search notes or items','Tutte':'All','Tutte le voci':'All items','Tutti i mesi':'All months','Tua quota':'Your share','Nessun movimento con questi filtri.':'No entries with these filters.','Tocca una spesa per modificarla o eliminarla':'Tap an expense to edit or delete it','Backup ed esporta':'Backup and export','Nessun backup ancora':'No backup yet','Fai un backup ora':'Back up now','Promemoria backup':'Backup reminder','Mai':'Never','Ogni settimana':'Every week','Ogni 1° del mese':'Every 1st of the month',"Ogni 1° dell'anno":'Every 1st of the year','Esporta un file':'Export a file','Excel (.xlsx) – tutti i dati':'Excel (.xlsx) – all data','PDF – riepilogo del periodo in Grafici':'PDF – summary of the period in Charts',"PDF – riepilogo dell'anno":'PDF – yearly summary','Importa dati':'Import data','Importa da file Excel':'Import from Excel file','Abbonamenti ricorrenti':'Recurring subscriptions','Aggiungi abbonamento':'Add subscription','Archivio abbonamenti':'Subscription archive','Nessun abbonamento attivo':'No active subscriptions','Nessun abbonamento interrotto':'No stopped subscriptions','Lingua':'Language','Modifica spesa':'Edit expense','Chiudi':'Close','Cambia':'Change','Importo totale (€)':'Total amount (€)','Divisione':'Split','Metà':'Half','Importo mio':'My amount','Percentuale mia':'My percentage','Valore':'Value','Mia %':'My %','Mia parte €':'My share €','Nota':'Note','Salva modifiche':'Save changes','Duplica con la data di oggi':"Duplicate with today's date",'Elimina':'Delete','Tocca di nuovo per eliminare':'Tap again to delete','Abbonamento':'Subscription','Nome':'Name','Importo (€)':'Amount (€)','Frequenza':'Frequency','Mensile':'Monthly','Annuale':'Yearly','Mese di rinnovo':'Renewal month','Giorno di addebito (1-31)':'Charge day (1-31)','Dal':'From','Fino a (vuoto = attivo)':'Until (empty = active)','Salva':'Save','Interrompi (i pagamenti passati restano)':'Stop (past payments are kept)','Elimina tutto (cancella anche i pagamenti passati)':'Delete all (also removes past payments)','Tocca di nuovo: si ferma da oggi e va in archivio':'Tap again: stops today and moves to the archive','Tocca di nuovo: spariscono anche tutti i pagamenti passati':'Tap again: all past payments disappear too','Categorie e percentuali':'Categories and percentages','Percentuali ideali sulle entrate':'Ideal percentages of income','Aggiungi gruppo (es. Fondo emergenza)':'Add group (e.g. Emergency fund)','Ripristina le categorie iniziali':'Restore default categories','+ Categoria':'+ Category','+ Voce':'+ Item','Modifica':'Edit','Dentro a':'Inside','Percentuale ideale sulle entrate (%)':'Ideal percentage of income (%)','È un gruppo di entrate':'It is an income group','Sposta i movimenti in':'Move entries to','Backup ora':'Back up now','Non hai ancora fatto un backup':"You haven't made a backup yet",'Annulla':'Undo','Scegli categoria e voce':'Choose category and item','Scrivi un importo':'Enter an amount','Modifica salvata':'Change saved','Eliminata':'Deleted','Salvato':'Saved','Eliminato':'Deleted','Nessuna voce scelta':'No item chosen','Voce di':'Items of','automatico':'automatic','Annullato.':'Cancelled.','Nuovo gruppo':'New group','Nuova categoria':'New category','Nuova voce':'New item','Gruppo':'Group','Voce':'Item','Segui una voce':'Track an item','Nessuna (riepilogo semplice)':'None (simple summary)','Categorie':'Categories','Nessuna entrata segnata questo mese.':'No income recorded this month.','Nessuna entrata segnata in questo anno.':'No income recorded this year.','Abbonamento interrotto: i pagamenti passati restano':'Subscription stopped: past payments are kept','Abbonamento e pagamenti eliminati':'Subscription and payments deleted','Duplicata con data di oggi':'Duplicated with today\'s date','Controlla la tua quota':'Check your share','Percentuale salvata':'Percentage saved','Preparo il file…':'Preparing the file…','Preparo…':'Preparing…','Leggo il file…':'Reading the file…','Fatto: scegli "Salva su File" o Google Drive nel menu Condividi.':'Done: choose "Save to Files" or Google Drive in the Share menu.'};
+const EN={'Inserisci':'Add','Grafici':'Charts','Storico':'History','Categorie':'Categories','Backup':'Backup','Uscita':'Expense','Entrata':'Income','Tastiera':'Keypad','Rotella':'Wheel','Solo mia':'Only mine','Divisa':'Shared','= Metà':'= Half','1,23 Importo':'1.23 Amount','% Percentuale':'% Percent','con':'with','La mia parte (€)':'My share (€)','La mia percentuale (%)':'My percentage (%)','La tua quota:':'Your share:',"Scrivi l'importo totale pagato":'Enter the total amount paid','Data':'Date','Nota (facoltativa)':'Note (optional)','Salva spesa':'Save expense','Salva entrata':'Save income','Recenti':'Recent','Categoria':'Category','Mese':'Month','Anno':'Year','« Anno':'« Year','Anno »':'Year »','Entrate':'Income','Uscite':'Expenses','ENTRATE vs USCITE':'INCOME vs EXPENSES','Barre':'Bars','Torta':'Pie','Tutte le uscite':'All expenses','Gruppi':'Groups','Voci':'Items','Di cui Skydive+BASE:':'Of which Skydive+BASE:','Nessuna spesa in questo periodo':'No expenses in this period','Nessun dato per questo filtro':'No data for this filter','Nessuna uscita':'No expenses','Cerca nelle note o nelle voci':'Search notes or items','Tutte':'All','Tutte le voci':'All items','Tutti i mesi':'All months','Tua quota':'Your share','Nessun movimento con questi filtri.':'No entries with these filters.','Tocca una spesa per modificarla o eliminarla':'Tap an expense to edit or delete it','Backup ed esporta':'Backup and export','Nessun backup ancora':'No backup yet','Fai un backup ora':'Back up now','Promemoria backup':'Backup reminder','Mai':'Never','Ogni settimana':'Every week','Ogni 1° del mese':'Every 1st of the month',"Ogni 1° dell'anno":'Every 1st of the year','Esporta un file':'Export a file','Excel (.xlsx) – tutti i dati':'Excel (.xlsx) – all data','PDF – riepilogo del periodo in Grafici':'PDF – summary of the period in Charts',"PDF – riepilogo dell'anno":'PDF – yearly summary','Importa dati':'Import data','Importa da file Excel':'Import from Excel file','Abbonamenti ricorrenti':'Recurring subscriptions','Aggiungi abbonamento':'Add subscription','Archivio abbonamenti':'Subscription archive','Nessun abbonamento attivo':'No active subscriptions','Nessun abbonamento interrotto':'No stopped subscriptions','Lingua':'Language','Modifica spesa':'Edit expense','Chiudi':'Close','Cambia':'Change','Importo totale (€)':'Total amount (€)','Divisione':'Split','Metà':'Half','Importo mio':'My amount','Percentuale mia':'My percentage','Valore':'Value','Mia %':'My %','Mia parte €':'My share €','Nota':'Note','Salva modifiche':'Save changes','Duplica con la data di oggi':"Duplicate with today's date",'Elimina':'Delete','Tocca di nuovo per eliminare':'Tap again to delete','Abbonamento':'Subscription','Nome':'Name','Importo (€)':'Amount (€)','Frequenza':'Frequency','Mensile':'Monthly','Annuale':'Yearly','Mese di rinnovo':'Renewal month','Giorno di addebito (1-31)':'Charge day (1-31)','Dal':'From','Fino a (vuoto = attivo)':'Until (empty = active)','Salva':'Save','Interrompi (i pagamenti passati restano)':'Stop (past payments are kept)','Elimina tutto (cancella anche i pagamenti passati)':'Delete all (also removes past payments)','Tocca di nuovo: si ferma da oggi e va in archivio':'Tap again: stops today and moves to the archive','Tocca di nuovo: spariscono anche tutti i pagamenti passati':'Tap again: all past payments disappear too','Categorie e percentuali':'Categories and percentages','Percentuali ideali sulle entrate':'Ideal percentages of income','Aggiungi gruppo (es. Fondo emergenza)':'Add group (e.g. Emergency fund)','Ripristina le categorie iniziali':'Restore default categories','+ Categoria':'+ Category','+ Voce':'+ Item','Modifica':'Edit','Dentro a':'Inside','Percentuale ideale sulle entrate (%)':'Ideal percentage of income (%)','È un gruppo di entrate':'It is an income group','Sposta i movimenti in':'Move entries to','Backup ora':'Back up now','Non hai ancora fatto un backup':"You haven't made a backup yet",'Annulla':'Undo','Scegli categoria e voce':'Choose category and item','Scrivi un importo':'Enter an amount','Modifica salvata':'Change saved','Eliminata':'Deleted','Salvato':'Saved','Eliminato':'Deleted','Nessuna voce scelta':'No item chosen','Voce di':'Items of','automatico':'automatic','Annullato.':'Cancelled.','Nuovo gruppo':'New group','Nuova categoria':'New category','Nuova voce':'New item','Gruppo':'Group','Voce':'Item','IMPREVISTO':'UNEXPECTED','IMPR.':'UNEXP.','Solo imprevisti':'Unexpected only','Investimenti ricorrenti':'Recurring investments','Aggiungi investimento':'Add investment','Archivio investimenti':'Investment archive','Investimento ricorrente':'Recurring investment','Nessun investimento ricorrente attivo':'No active recurring investments','Nessun investimento interrotto':'No stopped investments','Trascina le sezioni o usa le frecce':'Drag the sections or use the arrows','Fine':'Done','Esporta un file':'Export a file','Importa dati':'Import data','Segui una voce':'Track an item','Nessuna (riepilogo semplice)':'None (simple summary)','Categorie':'Categories','Nessuna entrata segnata questo mese.':'No income recorded this month.','Nessuna entrata segnata in questo anno.':'No income recorded this year.','Abbonamento interrotto: i pagamenti passati restano':'Subscription stopped: past payments are kept','Abbonamento e pagamenti eliminati':'Subscription and payments deleted','Duplicata con data di oggi':'Duplicated with today\'s date','Controlla la tua quota':'Check your share','Percentuale salvata':'Percentage saved','Preparo il file…':'Preparing the file…','Preparo…':'Preparing…','Leggo il file…':'Reading the file…','Fatto: scegli "Salva su File" o Google Drive nel menu Condividi.':'Done: choose "Save to Files" or Google Drive in the Share menu.'};
 const RX=[[/^(.+) · uscite finora$/,'$1 · spent so far'],[/^(\d+) movimenti$/,'$1 entries'],[/^Pagato in totale (.+)$/,'Paid in total $1'],[/^Voci più alte di (.+)$/,'Top items of $1'],[/^Voci più alte del (\d+)$/,'Top items of $1'],[/^Andamento (\d+)$/,'Trend $1'],[/^Anno (\d+)$/,'Year $1'],[/^Ultimo backup: (.+)$/,'Last backup: $1'],[/^Backup scaduto \(ultimo (.+)\)$/,'Backup overdue (last $1)'],[/^(\d+)% · ideale (\d+)%$/,'$1% · ideal $2%'],[/^(.+) vs ideale$/,'$1 vs ideal'],[/^tot\. (.+)$/,'total $1'],[/^Totale anno: (.+?) · media (.+?) · mese più alto (.+)$/,'Year total: $1 · average $2 · highest month $3'],[/^(.+?): (.+?) · media (.+?) · mese più alto (.+)$/,'$1: $2 · average $3 · highest month $4'],[/^(\d+) movimenti salvati su questo telefono(.*)$/,'$1 entries saved on this phone$2'],[/^diviso con (.+)$/,'shared with $1'],[/^Mensile · giorno (\d+)(.*)$/,'Monthly · day $1$2'],[/^Annuale · (.+)$/,'Yearly · $1'],[/^Spesa salvata: (.+)$/,'Expense saved: $1'],[/^Entrata salvata: (.+)$/,'Income saved: $1'],[/^Importati (\d+) movimenti(.*)$/,'Imported $1 entries$2'],[/^Totale: $/,'Total: ']];
 const MON_RX=MESI_IT.map((m,i)=>[new RegExp('\\b'+m+'\\b','g'),MESI_EN[i]]);
 function trText(t){const k=t.trim();if(!k)return t;if(EN[k])return t.replace(k,EN[k]);for(const [r,x] of RX)if(r.test(k))return t.replace(k,k.replace(r,x)).replace(/ · dal /g,' · from ').replace(/ · al /g,' · to ').replace(/ · interrotto il /g,' · stopped on ').replace(/ abbonamenti$/,' subscriptions');
@@ -685,7 +725,7 @@ $('lEn').onclick=()=>{if(S.cfg.lang==='en')return;S.cfg.lang='en';persist();appl
 
 /* ---------- render ---------- */
 function renderAll(){drawHead();drawIns();if($('v-gra').classList.contains('on'))renderG();if($('v-sto').classList.contains('on'))renderS();if($('v-bak').classList.contains('on'))renderB();if($('v-cat').classList.contains('on'))renderC();drawBanner()}
-I.group=OUTG.includes('Extra')?'Extra':OUTG[0];applyLang();drawAmt();renderAll();
+I.group=OUTG.includes('Extra')?'Extra':OUTG[0];applyOrder();applyLang();drawAmt();renderAll();
 
 /* ---------- avvio ---------- */
 try{navigator.storage?.persist?.()}catch(e){}
